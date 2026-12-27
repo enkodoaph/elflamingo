@@ -1,0 +1,24 @@
+# ADR 0017: service worker con stale-while-revalidate para los archivos de la app y cache-first para los módulos Firebase fijados
+
+**Estado**: aceptada
+
+## Contexto
+En visitas repetidas y con mala señal la app esperaba a la red antes de pintar nada, aunque los archivos (HTML, CSS, JS y los módulos de Firebase de `www.gstatic.com/firebasejs/<versión>/`) son los mismos de una visita a otra. Hace falta que tras la primera visita la app abra rápido y sin red mostrando lo último guardado, sin servidor propio (plan Spark) y sin servir versiones viejas indefinidamente. Los datos de Firestore no entran aquí: ya tienen su propia capa (instantáneas públicas de RF-33) y cachearlos en el worker mezclaría respuestas autenticadas con la caché de archivos.
+
+## Decisión
+- **Dos archivos clásicos, sin módulos**: `public/sw.js` (worker, sin módulos ES) y `public/sw-rules.js` (script clásico que expone `globalThis.SwRules`), cargado por el worker con `importScripts`. Las decisiones puras viven en `sw-rules.js` para poder probarlas sin DOM ni worker: `shouldHandle(url, method, headers, origin)` y la clasificación de la estrategia. Se prueban en `tests/sw-rules.test.js` leyendo el archivo y ejecutándolo con `node:vm`.
+- **Qué nunca se intercepta**: peticiones que no sean GET; hosts `firestore.googleapis.com`, `identitytoolkit.googleapis.com` y `securetoken.googleapis.com`; cualquier petición con encabezado `Authorization`; y cualquier origen que no sea el mismo origen de la app ni `www.gstatic.com/firebasejs/`. Así, Auth, Firestore y cualquier llamada autenticada van siempre a la red.
+- **Estrategias**:
+  - Archivos del mismo origen (HTML, CSS, JS, navegaciones a `index.html`): **stale-while-revalidate** — se responde desde la caché al instante y se actualiza en segundo plano, de modo que la visita siguiente ya ve la versión nueva y sin red se abre lo último guardado.
+  - URLs de `https://www.gstatic.com/firebasejs/`: **cache-first** — la URL ya lleva la versión fijada del SDK (una sola versión, definida en `config.js`), así que el contenido no cambia en esa dirección; se sirve de caché y solo se descarga la primera vez.
+- **Precache e instalación**: al instalar, el worker descarga `precache.json` (lista de rutas relativas generada en el despliegue) y guarda los archivos con `cache.addAll` en la caché `elflamingo-<BUILD>`. En local `precache.json` no existe: el worker tolera que falte, no registra la precarga y sigue solo con stale-while-revalidate.
+- **Versión por despliegue y limpieza**: `const BUILD = "__BUILD__"` en `sw.js` se sustituye en el workflow de Pages por los 7 primeros caracteres del SHA del commit, así que cada despliegue tiene una caché distinta. Al activarse, el worker borra todas las cachés `elflamingo-*` que no sean la actual. El worker no llama a `skipWaiting` al instalar: espera a que la página le envíe `{ type: "SKIP_WAITING" }`.
+- **Aviso de versión nueva**: `public/js/pwa.js` detecta la versión en espera (`updatefound`/`waiting`) y muestra con `showAlert` la alerta «Hay una versión nueva» con «Actualizar ahora» (envía `SKIP_WAITING` y recarga cuando cambia el controlador) y «Después». El registro usa ruta relativa y scope `./`; en `localhost` no se registra salvo con `?sw=1`.
+- **Salida de emergencia**: `?nosw=1` desregistra los workers, borra todas las cachés y recarga la página sin ese parámetro.
+
+## Riesgos conocidos
+- **Versión servida con un despliegue en curso**: stale-while-revalidate responde primero con la caché; si un despliegue cambia varios archivos a la vez, una visita puede mezclar archivos de dos versiones hasta la siguiente navegación. La mitigación es la alerta de actualización y el identificador por despliegue, que fuerza caché nueva en cuanto la versión nueva se activa.
+- **Caché de una versión que nunca llega a activarse**: si el visitante pulsa «Después» siempre, su caché puede quedarse atrasada hasta que cierre todas las pestañas (el worker en espera se activa solo) o pulse actualizar; `?nosw=1` es la salida manual.
+- **Precache que falla a medias en el despliegue**: si `precache.json` listara una ruta inexistente, `cache.addAll` rechaza y la instalación no guarda nada de la lista (el resto del worker sigue con stale-while-revalidate); el workflow genera la lista desde el árbol real de `public/` para evitar rutas inventadas.
+- **Módulos de Firebase cache-first**: como la estrategia es cache-first, un módulo servido con una URL de versión fijada nunca se revalida; si esa versión desapareciera del CDN, la copia cacheada seguiría funcionando, pero una instalación limpia ya no podría descargarla. La versión solo cambia editando `config.js`, lo que genera URLs nuevas.
+- **Sin extensión a datos**: este worker no cachea respuestas de Firestore; con la red caída se abre la app con los archivos guardados y las instantáneas públicas de RF-33, pero los datos que solo existan en Firestore no se verán hasta que vuelva la red.
