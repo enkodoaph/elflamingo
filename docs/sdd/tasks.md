@@ -175,5 +175,13 @@
 - [x] T166 `admin.js`: interruptores `#siteShowTopViewed` y `#siteShowViewCounts` en la tarjeta de Sitio guardados con los ajustes del sitio, y tarjeta «Más vistos» en Resumen con los `TOP_ADMIN_COUNT` primeros y cifras reales desde la lista del panel cruzada con `listTopStats`; pruebas en `tests/admin.test.js` (ids vía `tests/ids.test.js`) (RF-32)
 - [x] T167 `styles.css`: sección «Más vistos» con 3 tarjetas en fila, desplazamiento horizontal con scroll-snap en móvil, insignia de puesto y variables del tema; pruebas en `tests/app.test.js`/`tests/admin.test.js`; ejecutar `npm test` completo sin commit (RF-32)
 
+- [x] T168 RF-33 «Carga rápida en visitas repetidas» en spec y plan (instantánea ≤24 h, revalidación sin repintado si no cambia, solo campos públicos, botón deshabilitado, detalle instantáneo, fotos en paralelo, lazy/async y modulepreload) y ADR 0016 (qué se guarda, por qué solo datos públicos, política de 24 horas y revalidación) (RF-33)
+- [x] T169 Módulo `snapshot-cache.js` con pruebas en `tests/snapshot-cache.test.js` (`SNAPSHOT_VERSION`, `SNAPSHOT_TTL_MS`, `MAX_SNAPSHOT_BYTES`, `PREFIX`, `toSnapshotProduct`, `readSnapshot`, `writeSnapshot`, `pruneSnapshots`, `sameList`; storage falso con cuota llena, JSON roto, versión distinta, TTL vencido y ningún campo privado) (RF-33)
+- [x] T170 `store.js`: `getProduct(id)` pide producto y fotos en paralelo con `Promise.all` conservando su resultado; pruebas actualizadas en `tests/store.test.js` con el mismo estilo de simulación (RF-33)
+- [x] T171 `app.js`: instantáneas de catálogos y de la primera página (con `needsFullLoad` false) con pintado inmediato, revalidación en segundo plano, `sameList`, scroll conservado y «Ver más productos» deshabilitado sin cursor; `showDetail` instantáneo desde memoria/caché con miniatura e indicador y reemplazo de la galería al llegar las fotos (RF-33)
+- [x] T172 `index.html`: `preconnect` a `www.gstatic.com` (crossorigin), `firestore.googleapis.com` y `cdn-uicons.flaticon.com`, y `modulepreload` de `firebase-app.js`/`firebase-auth.js`/`firebase-firestore.js` con `SDK_VERSION`; `tests/sdk-version.test.js` que falle si no coinciden (RF-33)
+- [x] T173 `views.js`: miniaturas de tarjetas con `loading="lazy"` y `decoding="async"` (salvo «Más vistos» y las primeras 2 tarjetas); pruebas afectadas actualizadas sin borrar comprobaciones (RF-33)
+- [x] T174 Ejecutar `npm test` completo (incluido `tests/ids.test.js`) y revisar archivos cambiados sin hacer commit (RF-33)
+
 > Nota: el encargo pedía T52–T54, pero esos números ya están ocupados por las tareas de iconos (T52–T54); las tareas nuevas usan los siguientes números libres.
 

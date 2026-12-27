@@ -86,12 +86,13 @@ function emptyResultsHTML(message) {
 }
 
 /* Pie de la lista (RF-19): botón para pedir otra tanda, «Cargando…» o el final. */
-export function loadMoreHTML({ loading = false, done = false, hasItems = false } = {}) {
+export function loadMoreHTML({ loading = false, done = false, hasItems = false, disabled = false } = {}) {
   const wrap = (content) => `<div class="load-more" aria-live="polite">${content}</div>`;
   if (loading) return wrap('<p class="msg">Cargando…</p>');
   if (!hasItems) return "";
   if (done) return wrap('<p class="msg">No hay más productos</p>');
-  return wrap('<button type="button" class="btn ghost" id="loadMore">Ver más productos</button>');
+  // RF-33: mientras llega la lista nueva (instantánea pintada) el botón queda deshabilitado.
+  return wrap(`<button type="button" class="btn ghost" id="loadMore"${disabled ? " disabled" : ""}>Ver más productos</button>`);
 }
 
 /* Portada (RF-13, RF-14, RF-15, RF-19): tarjetas de catálogos con conteo + productos. */
@@ -168,15 +169,18 @@ export function catalogPageHTML(catalog, products = [], { filters = DEFAULT_FILT
 
 /* Tarjeta de producto compartida (listHTML y «Más vistos», RF-32).
  * `badgeHTML` va sobre la foto y `footerHTML` tras el precio, dentro del enlace. */
-function productCardHTML(p, badgeHTML = "", footerHTML = "") {
+function productCardHTML(p, badgeHTML = "", footerHTML = "", { lazy = true } = {}) {
   // RF-27: bajo pedido nunca muestra precio (ni uno numérico por error).
   const preorder = p.fulfillment === "preorder" || p.availability === "pedido";
   const tag = preorder
     ? `<span class="tag tag-preorder" data-availability="pedido">${h("Bajo pedido")}</span>`
     : p.availability !== "disponible" ? `<span class="tag">${h(availabilityLabel(p.availability))}</span>` : "";
+  // RF-33: miniaturas con decoding="async" y, salvo las primeras de la lista o
+  // las de «Más vistos», loading="lazy".
+  const imgAttrs = lazy ? 'loading="lazy" decoding="async"' : 'decoding="async"';
   return `
     <a class="tile" href="#/producto/${encodeURIComponent(p.id)}">
-      <div class="ph"><img src="${h(p.thumb)}" alt="${h(p.name)}" loading="lazy">${tag}${badgeHTML}</div>
+      <div class="ph"><img src="${h(p.thumb)}" alt="${h(p.name)}" ${imgAttrs}>${tag}${badgeHTML}</div>
       <h3>${h(p.name)}</h3><span class="price">${preorder ? h("Precio por cotizar") : money(p.price)}</span>${footerHTML}
     </a>`;
 }
@@ -187,7 +191,8 @@ export function listHTML(products, q = "") {
   if (!items.length) {
     return `<p class="msg">${products.length ? "Ningún producto coincide con tu búsqueda." : "Aún no hay productos en el catálogo."}</p>`;
   }
-  return `<section class="grid">${items.map((p) => productCardHTML(p)).join("")}</section>`;
+  // RF-33: las primeras 2 tarjetas pueden ir sin lazy (decoding=async en todas).
+  return `<section class="grid">${items.map((p, i) => productCardHTML(p, "", "", { lazy: i >= 2 })).join("")}</section>`;
 }
 
 /* Sección «Más vistos» del inicio (RF-32): `items` es el resultado de
@@ -205,7 +210,8 @@ export function topViewedHTML(items, { showCounts = false } = {}) {
     const footer = showCounts === true
       ? `<span class="top-viewed-views top-viewed-count">${h(`${views} ${views === 1 ? "vista" : "vistas"}`)}</span>`
       : "";
-    return productCardHTML(p, badge, footer);
+    // RF-33: en «Más vistos» se puede omitir lazy; decoding="async" siempre.
+    return productCardHTML(p, badge, footer, { lazy: false });
   }).join("");
   return `<section class="catalog-section top-viewed" aria-labelledby="topViewedTitle">
     <h2 id="topViewedTitle">Más vistos</h2>
