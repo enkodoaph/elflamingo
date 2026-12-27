@@ -183,5 +183,12 @@
 - [x] T173 `views.js`: miniaturas de tarjetas con `loading="lazy"` y `decoding="async"` (salvo «Más vistos» y las primeras 2 tarjetas); pruebas afectadas actualizadas sin borrar comprobaciones (RF-33)
 - [x] T174 Ejecutar `npm test` completo (incluido `tests/ids.test.js`) y revisar archivos cambiados sin hacer commit (RF-33)
 
+- [x] T175 RF-34 «Service worker» en spec y plan (archivos de la app y módulos Firebase desde caché con actualización en segundo plano, alerta de versión nueva, exclusiones nunca interceptadas, localhost solo con `?sw=1`, `?nosw=1` como salida de emergencia, versión por despliegue con borrado de cachés anteriores, apertura sin red; datos de Firestore nunca cacheados aquí) y ADR 0017 (estrategias SWR/cache-first, riesgos conocidos) (RF-34)
+- [x] T176 `public/sw-rules.js` (clásico, `globalThis.SwRules`: `shouldHandle(url, method, headers, origin)` y clasificación de estrategia) y `public/sw.js` (clásico, `BUILD = "__BUILD__"`, precache con `cache.addAll` tolerante a que falte `precache.json`, SWR mismo origen, cache-first gstatic, limpieza al activar, `SKIP_WAITING`); pruebas primero en `tests/sw-rules.test.js` con `node:vm` (cada servicio externo excluido, métodos distintos de GET, `Authorization`, gstatic cache-first, mismo origen SWR, orígenes desconocidos no interceptados, `.gitignore` no excluye `sw.js` ni el manifest) (RF-34)
+- [x] T177 `public/js/pwa.js` importado desde `app.js` sin cambiar nada más de `app.js`: registro con scope `./` salvo localhost sin `?sw=1`, `?nosw=1` desregistra/borra cachés/recarga, alerta «Hay una versión nueva» con «Actualizar ahora»/«Después» vía `showAlert`, errores a `console.warn` (RF-34)
+- [x] T178 `public/manifest.webmanifest` (El Flamingo/Flamingo, `./`, standalone, `#0b1730`), `public/icons/icon.svg` (círculo `#e84f7a` con «F» blanca, sizes `any`) y enlace + `theme-color` en `index.html` (RF-34)
+- [x] T179 `.github/workflows/pages.yml`: en el job de construcción, antes de subir `public`, sustituir `__BUILD__` por los 7 primeros caracteres de `${{ github.sha }}` con `sed` y generar `public/precache.json` (rutas relativas de `index.html`, manifest y todos los `.js`/`.css` de `public` sin `sw.js` ni `precache.json`), sin cambiar el resto del workflow (RF-34)
+- [x] T180 Ejecutar `npm test` completo (incluido `tests/ids.test.js`) y revisar archivos cambiados sin hacer commit (RF-34)
+
 > Nota: el encargo pedía T52–T54, pero esos números ya están ocupados por las tareas de iconos (T52–T54); las tareas nuevas usan los siguientes números libres.
 

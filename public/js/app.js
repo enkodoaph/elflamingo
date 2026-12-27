@@ -17,6 +17,7 @@ import { DEFAULT_SITE, normalizeSite, readableTextColor, loadSiteCache, saveSite
 import { showAlert, promptFields } from "./alerts.js";
 import { validateReservationInput, allowReservation, waLinkForPhone, reservationErrorMessage } from "./reservations.js";
 import { PREFIX as SNAPSHOT_PREFIX, toSnapshotProduct, readSnapshot, writeSnapshot, sameList } from "./snapshot-cache.js";
+import "./pwa.js";
 
 const $app = document.getElementById("app");
 const $footer = document.getElementById("siteFooter");

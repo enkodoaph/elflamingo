@@ -264,6 +264,17 @@
     - Las miniaturas de las tarjetas usan `loading="lazy"` y `decoding="async"` (en «Más vistos» y en las primeras 2 tarjetas se puede omitir `lazy`).
     - El `index.html` precarga los módulos de Firebase (`firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`) con exactamente la versión `SDK_VERSION` de `config.js`.
 
+- **RF-34 Service worker**: tras la primera visita, un service worker guarda los archivos de la app (HTML, CSS, JS) y los módulos de Firebase fijados por versión para abrirla rápido y funcionar con mala señal, sin servir versiones viejas. Los datos de Firestore nunca se cachean aquí (siguen llegando por la red y por las instantáneas de RF-33). Ver ADR 0017.
+  - Criterios:
+    - Tras la primera visita, los archivos de la app (HTML, CSS, JS) y los módulos de Firebase fijados por versión se sirven desde la caché y se actualizan en segundo plano.
+    - Cuando hay una versión nueva en espera aparece una alerta «Hay una versión nueva» con «Actualizar ahora» y «Después»; «Actualizar ahora» activa la versión nueva y recarga con ella, y «Después» la deja en espera sin recargar.
+    - El worker nunca intercepta peticiones que no sean GET, ni las de `firestore.googleapis.com`, `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, ni ninguna con encabezado `Authorization`.
+    - El worker no se registra en `localhost` salvo con `?sw=1`.
+    - La dirección `?nosw=1` elimina el worker y todas las cachés y recarga sin ese parámetro (salida de emergencia).
+    - Cada despliegue tiene un identificador de versión distinto y las cachés de versiones anteriores se borran al activarse la versión nueva.
+    - Con la red caída la app abre y muestra lo último guardado.
+    - Los datos de Firestore nunca se cachean en este worker: solo se guardan archivos de la app y módulos de Firebase fijados por versión.
+
 ## Criterios de aceptación
 - Dado un visitante sin sesión, cuando consulta `products_private`, entonces Firestore rechaza la lectura (RF-06).
 - Dado el conjunto de reglas de `firestore.rules`, cuando se ejecutan `tests/rules/firestore.rules.test.js` con el emulador (`npm run test:rules`), entonces el visitante y un usuario autenticado no admin solo leen el catálogo público y no escriben nada salvo crear reservas válidas (RF-29), el admin lee y escribe todas las colecciones, y una colección desconocida niega lectura y escritura a todos; el visitante tampoco puede listar `products_private` con una consulta (RF-06, ADR 0010).
@@ -375,6 +386,10 @@
 - Dados los botones de un apartado, entonces «Contactado»/«Cerrar» cambian el estado, «Borrar» y «Borrar cerrados» piden confirmación antes de borrar, «WhatsApp» lleva el mensaje `Hola, te escribo de <nombre del sitio> sobre tu apartado de "<producto>"`, y «Registrar venta» reutiliza el flujo de venta del producto y solo si se concreta marca el apartado como cerrado (RF-31).
 - Dada una sesión de admin, entonces el listener en vivo cuenta los apartados nuevos en una insignia de la pestaña Apartados y del enlace «Panel», anuncia cada llegada tras la carga inicial con «Nuevo apartado: <producto>» y se cancela al cerrar sesión (RF-31).
 - Dado un producto con apartados nuevos en el Inventario, entonces muestra «N apartado(s)»; dado el panel en móvil, la barra inferior muestra Resumen, Crear, Inventario y Apartados y «Más» abre la hoja con Catálogos, Ventas y Sitio, con la pestaña activa resaltada aunque esté dentro de «Más» (RF-31).
+
+- Dada una visita repetida con el worker activo, entonces los archivos de la app y los módulos de Firebase fijados por versión se sirven desde la caché y se actualizan en segundo plano; con la red caída la app abre con lo último guardado (RF-34).
+- Dada una versión nueva en espera, entonces aparece «Hay una versión nueva» con «Actualizar ahora» y «Después»; ninguna petición no-GET, ni de Firestore/Auth/Token, ni con `Authorization` pasa por el worker (RF-34).
+- Dado `?nosw=1`, entonces se desregistran los workers, se borran todas las cachés y la página recarga sin ese parámetro; en `localhost` el worker solo se registra con `?sw=1` (RF-34).
 
 ## Fuera de alcance (v1)
 Carrito, pagos, múltiples admins.
