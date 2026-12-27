@@ -16,6 +16,7 @@ import { showAdmin } from "./admin.js";
 import { DEFAULT_SITE, normalizeSite, readableTextColor, loadSiteCache, saveSiteCache } from "./site-settings.js";
 import { showAlert, promptFields } from "./alerts.js";
 import { validateReservationInput, allowReservation, waLinkForPhone, reservationErrorMessage } from "./reservations.js";
+import { PREFIX as SNAPSHOT_PREFIX, toSnapshotProduct, readSnapshot, writeSnapshot, sameList } from "./snapshot-cache.js";
 
 const $app = document.getElementById("app");
 const $footer = document.getElementById("siteFooter");
@@ -38,6 +39,10 @@ let newReservationsCount = 0;
 let viewTimer = null;
 let topViewedCache = null;
 let topViewedPromise = null;
+/* RF-33: revalidación en segundo plano de instantáneas (sin duplicar) y token del detalle. */
+let catalogsRefreshPromise = null;
+const snapshotRefreshes = new Map();
+let detailToken = 0;
 // RF-20: solo decide el estado inicial del buscador plegable; el resto lo resuelve CSS.
 const narrowScreen = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 760px)") : null;
 
@@ -210,9 +215,42 @@ const products = async () => (cache ??= await store.listProducts());
 /* RF-13: catálogos de Firestore superpuestos a los de fábrica; si falla, fábrica. */
 async function loadCatalogs() {
   if (catalogsCache) return catalogsCache;
-  try { catalogsCache = resolveCatalogs(await store.listCatalogs()); }
+  try {
+    catalogsCache = resolveCatalogs(await store.listCatalogs());
+    // RF-33: la lista real también queda como instantánea para la próxima visita.
+    writeSnapshot(getStorage(), "catalogs", catalogsCache, Date.now());
+  }
   catch { catalogsCache = DEFAULT_CATALOGS; }
   return catalogsCache;
+}
+
+/* RF-33: catálogos de la instantánea local (sin ir a la red); null si no hay. */
+function snapshotCatalogs() {
+  if (catalogsCache) return catalogsCache;
+  const snap = readSnapshot(getStorage(), "catalogs", Date.now());
+  return snap && Array.isArray(snap.data) ? resolveCatalogs(snap.data) : null;
+}
+
+const pageSnapshotKey = (catalogId) => `page:${pageKey(catalogId)}`;
+
+/* RF-33: si la lista real de catálogos no cambia, no se repinta; si cambia, se
+ * re-pinta conservando el scroll. Solo mientras se sigue en la misma ruta. */
+function refreshCatalogsInBackground(provisional, routeHash) {
+  if (catalogsRefreshPromise) return catalogsRefreshPromise;
+  catalogsRefreshPromise = (async () => {
+    try {
+      const fresh = resolveCatalogs(await store.listCatalogs());
+      catalogsCache = fresh;
+      writeSnapshot(getStorage(), "catalogs", fresh, Date.now());
+      if (location.hash === routeHash && JSON.stringify(fresh) !== JSON.stringify(provisional)) {
+        const y = window.scrollY;
+        await render();
+        window.scrollTo(0, y);
+      }
+    } catch { /* sin red: se queda lo pintado desde la instantánea */ }
+    finally { catalogsRefreshPromise = null; }
+  })();
+  return catalogsRefreshPromise;
 }
 
 /* RF-19: clave de caché por catálogo ("" = Todos). */
@@ -317,7 +355,45 @@ async function fetchFirstPage(catalogId) {
   const result = await store.listProductsPage({ catalogId, pageSize: PAGE_SIZE });
   const state = mergePage({ items: [], cursor: null, done: false }, result);
   pagingCache.set(key, state);
+  // RF-33: la primera página real queda como instantánea (solo campos públicos).
+  writeSnapshot(getStorage(), pageSnapshotKey(catalogId), state.items.map((p) => toSnapshotProduct(p)), Date.now());
   return state;
+}
+
+/* RF-33: revalidación en segundo plano de la primera página pintada desde la
+ * instantánea. Si sameList no ve cambios no se repinta (solo se habilita el
+ * botón o se marca el final); si hay cambios se re-pinta conservando el scroll.
+ * El cursor solo existe tras la carga real (fetchFirstPage). */
+function refreshPageInBackground(effective, snapshotItems, routeHash) {
+  const key = pageKey(effective);
+  if (snapshotRefreshes.has(key)) return snapshotRefreshes.get(key);
+  const promise = (async () => {
+    try {
+      const freshState = await fetchFirstPage(effective);
+      if (location.hash !== routeHash) return;
+      if (sameList(snapshotItems, freshState.items.map((p) => toSnapshotProduct(p)))) {
+        const box = $app.querySelector(".load-more");
+        if (box) {
+          if (freshState.done) box.innerHTML = '<p class="msg">No hay más productos</p>';
+          else {
+            const btn = box.querySelector("#loadMore");
+            if (btn) btn.removeAttribute("disabled");
+          }
+        }
+        return;
+      }
+      const y = window.scrollY;
+      await render();
+      window.scrollTo(0, y);
+    } catch (e) {
+      if (fallbackFromIndex(e) && location.hash === routeHash) await render();
+      // Con cualquier otro error se conserva lo pintado desde la instantánea.
+    } finally {
+      snapshotRefreshes.delete(key);
+    }
+  })();
+  snapshotRefreshes.set(key, promise);
+  return promise;
 }
 
 /* RF-19: sin índice compuesto se avisa y se pagina en el navegador. */
@@ -346,6 +422,7 @@ function applyFiltered(all, viewFilters) {
 
 async function render() {
   if (viewTimer != null) { clearTimeout(viewTimer); viewTimer = null; }
+  detailToken++; // RF-33: invalida un detalle pendiente al navegar
   const r = parseRoute(location.hash);
   // RF-18: el pie público no se muestra en el panel admin.
   if ($footer) $footer.hidden = r.name === "admin";
@@ -353,7 +430,18 @@ async function render() {
   try {
     if (r.name === "list" || r.name === "catalog") {
       if (r.name === "catalog") filters = { ...filters, catalogId: r.id };
-      const catalogs = await loadCatalogs();
+      // RF-33: con instantánea de catálogos se pinta al instante y se revalida
+      // en segundo plano; sin ella, como hoy.
+      const routeHash = location.hash;
+      let catalogs = catalogsCache;
+      if (!catalogs) {
+        const catSnap = readSnapshot(getStorage(), "catalogs", Date.now());
+        if (catSnap && Array.isArray(catSnap.data)) {
+          catalogs = resolveCatalogs(catSnap.data);
+          refreshCatalogsInBackground(catalogs, routeHash);
+        }
+      }
+      if (!catalogs) catalogs = await loadCatalogs();
       if (r.name === "list") loadCounts(catalogs);
       const effective = effectiveCatalogId(filters, catalogs);
       const viewFilters = { ...filters, catalogId: effective };
@@ -362,20 +450,38 @@ async function render() {
 
       if (full) {
         ({ items, paging, total } = applyFiltered(await products(), viewFilters));
+      } else if (pagingCache.has(pageKey(effective))) {
+        const state = pagingCache.get(pageKey(effective));
+        items = filterProducts(state.items, viewFilters);
+        paging = { loading: pagingLoading.has(pageKey(effective)), done: state.done, hasItems: state.items.length > 0 };
+        total = state.done ? state.items.length : null;
       } else {
-        let state = null;
-        try {
-          state = await fetchFirstPage(effective);
-        } catch (e) {
-          if (!fallbackFromIndex(e)) throw e;
-        }
-        if (state) {
-          items = filterProducts(state.items, viewFilters);
-          paging = { loading: pagingLoading.has(pageKey(effective)), done: state.done, hasItems: state.items.length > 0 };
-          total = state.done ? state.items.length : null;
+        // RF-33: primera página desde la instantánea (válida ≤24 h), con
+        // «Ver más productos» deshabilitado y sin cursor hasta la carga real.
+        const pageSnap = readSnapshot(getStorage(), pageSnapshotKey(effective), Date.now());
+        const snapshotItems = pageSnap && Array.isArray(pageSnap.data) && pageSnap.data.length
+          ? pageSnap.data.map((p) => toSnapshotProduct(p))
+          : null;
+        if (snapshotItems) {
+          items = filterProducts(snapshotItems, viewFilters);
+          paging = { loading: false, done: false, hasItems: snapshotItems.length > 0, disabled: true };
+          total = null;
+          refreshPageInBackground(effective, snapshotItems, routeHash);
         } else {
-          full = true;
-          ({ items, paging, total } = applyFiltered(await products(), viewFilters));
+          let state = null;
+          try {
+            state = await fetchFirstPage(effective);
+          } catch (e) {
+            if (!fallbackFromIndex(e)) throw e;
+          }
+          if (state) {
+            items = filterProducts(state.items, viewFilters);
+            paging = { loading: pagingLoading.has(pageKey(effective)), done: state.done, hasItems: state.items.length > 0 };
+            total = state.done ? state.items.length : null;
+          } else {
+            full = true;
+            ({ items, paging, total } = applyFiltered(await products(), viewFilters));
+          }
         }
       }
 
@@ -513,17 +619,54 @@ function bindPaging({ effective, full, viewFilters }) {
   });
 }
 
+/* RF-33: producto ya conocido (lista en memoria —caché completa, páginas o
+ * «Más vistos»— o instantáneas en localStorage) para pintar el detalle al instante. */
+function findLocalProduct(id) {
+  const pools = [];
+  if (Array.isArray(cache)) pools.push(cache);
+  for (const state of pagingCache.values()) if (Array.isArray(state?.items)) pools.push(state.items);
+  if (Array.isArray(topViewedCache)) pools.push(topViewedCache.map((it) => it?.product).filter(Boolean));
+  for (const pool of pools) {
+    const found = pool.find((p) => p && String(p.id) === String(id));
+    if (found) return found;
+  }
+  const storage = getStorage();
+  if (storage) {
+    try {
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (!k || !k.startsWith(SNAPSHOT_PREFIX)) continue;
+        const snap = readSnapshot(storage, k, Date.now());
+        if (!snap || !Array.isArray(snap.data)) continue;
+        const found = snap.data.find((p) => p && String(p.id) === String(id) && (p.thumb || p.name));
+        if (found) return toSnapshotProduct(found);
+      }
+    } catch { /* sin caché utilizable: se carga como siempre */ }
+  }
+  return null;
+}
+
 async function showDetail(id) {
-  const [p, catalogs] = await Promise.all([store.getProduct(id), loadCatalogs()]);
-  if (!p) { $app.innerHTML = '<p class="msg">Este producto ya no existe. <a href="#/">Ver catálogo</a></p>'; return; }
-  document.title = `${p.name} · ${currentSite.siteName}`;
-  // RF-11: número de WhatsApp desde Firestore (site/contact); si falla, el de config.js
-  let whatsapp = APP.whatsapp;
-  try { whatsapp = resolveWhatsapp(await store.getContact(), APP.whatsapp); }
-  catch { whatsapp = APP.whatsapp; }
-  // RF-13: enlace de vuelta al catálogo del producto
-  const catalog = catalogs.find((c) => c.id === catalogOf(p)) ?? null;
-  $app.innerHTML = detailHTML(p, { pageUrl: location.href.split("#")[0] + "#/producto/" + encodeURIComponent(p.id), whatsapp, catalog });
+  const token = ++detailToken;
+  const detailCurrent = () => token === detailToken;
+  // Pinta el detalle completo (galería, acciones y conteo de vista). Con
+  // photosLoading (pintado instantáneo RF-33) muestra un indicador discreto;
+  // al llegar las fotos se vuelve a pintar y la galería queda reemplazada.
+  const paintDetail = (p, catalogs, whatsapp, { photosLoading = false } = {}) => {
+    if (!detailCurrent()) return;
+    document.title = `${p.name} · ${currentSite.siteName}`;
+    // RF-13: enlace de vuelta al catálogo del producto
+    const catalog = catalogs.find((c) => c.id === catalogOf(p)) ?? null;
+    $app.innerHTML = detailHTML(p, { pageUrl: location.href.split("#")[0] + "#/producto/" + encodeURIComponent(p.id), whatsapp, catalog });
+    if (photosLoading) {
+      const indicator = document.createElement("p");
+      indicator.className = "msg photos-loading";
+      indicator.dataset.photosLoading = "";
+      indicator.textContent = "Cargando fotos…";
+      const mainPh = $app.querySelector(".main-ph");
+      if (mainPh) mainPh.after(indicator);
+      else $app.prepend(indicator);
+    }
   // RF-32: contar la vista solo si el detalle lleva VIEW_DELAY_MS abierto
   // (una vez por sesión y producto, nunca con admin). Se cancela en render()
   // si el visitante sale antes; un error nunca interrumpe la vista.
@@ -611,6 +754,25 @@ async function showDetail(id) {
     });
     if (result === "confirm" && waLink) window.open(waLink, "_blank", "noopener");
   });
+  };
+
+  // RF-33: si el producto ya está en memoria o en la instantánea, el detalle
+  // se pinta al instante con la miniatura como foto principal; las fotos
+  // completas llegan sin bloquear y reemplazan la galería.
+  const local = findLocalProduct(id);
+  if (local) {
+    const localProduct = { ...local, photos: local.photos?.length ? local.photos : (local.thumb ? [local.thumb] : []) };
+    paintDetail(localProduct, snapshotCatalogs() ?? [], APP.whatsapp, { photosLoading: true });
+  }
+  const [p, catalogs] = await Promise.all([store.getProduct(id), loadCatalogs()]);
+  if (!detailCurrent()) return;
+  if (!p) { $app.innerHTML = '<p class="msg">Este producto ya no existe. <a href="#/">Ver catálogo</a></p>'; return; }
+  // RF-11: número de WhatsApp desde Firestore (site/contact); si falla, el de config.js
+  let whatsapp = APP.whatsapp;
+  try { whatsapp = resolveWhatsapp(await store.getContact(), APP.whatsapp); }
+  catch { whatsapp = APP.whatsapp; }
+  if (!detailCurrent()) return;
+  paintDetail(p, catalogs, whatsapp);
 }
 
 /* ---------- Arranque ---------- */

@@ -8,6 +8,8 @@ let calls = [];
 let queries = [];
 let docs = {};
 let snapshotListeners = [];
+let getDocHook = null;
+let getDocsHook = null;
 
 const refPath = (s) => (typeof s === "string" ? s : s.path);
 const collection = (_db, ...segs) => ({ path: segs.map(refPath).join("/") });
@@ -99,10 +101,11 @@ const firestoreStub = {
   collection,
   doc,
   getDocs: async (ref) => {
+    if (getDocsHook) return getDocsHook(ref);
     const list = readDocs(ref);
     return { docs: list, forEach: (fn) => list.forEach(fn) };
   },
-  getDoc: async (ref) => snapshot(ref),
+  getDoc: async (ref) => (getDocHook ? getDocHook(ref) : snapshot(ref)),
   getCountFromServer: async (ref) => ({ data: () => ({ count: readDocs(ref).length }) }),
   setDoc: async (...a) => { calls.push(["setDoc", ...a]); },
   updateDoc: async (...a) => {
@@ -133,7 +136,7 @@ await mock.module(new URL("../public/js/firebase.js", import.meta.url).href, {
 
 const store = await import("../public/js/store.js");
 
-const reset = (initial = {}) => { calls = []; queries = []; docs = { ...initial }; snapshotListeners = []; };
+const reset = (initial = {}) => { calls = []; queries = []; docs = { ...initial }; snapshotListeners = []; getDocHook = null; getDocsHook = null; };
 // Dispara los listeners de onSnapshot con los documentos simulados actuales.
 const emitSnapshots = () => { for (const l of [...snapshotListeners]) l.cb({ docs: readDocs(l.q) }); };
 const writes = () => calls.filter((c) => c[0] === "tx.set");
@@ -902,6 +905,33 @@ test("getProductLite: lee solo products/<id>, sin fotos, y devuelve null si no e
   assert.ok(!("photos" in lite));
 
   assert.equal(await store.getProductLite("nope"), null);
+});
+
+/* ---------- RF-33: getProduct en paralelo ---------- */
+
+test("getProduct: pide el producto y sus fotos en paralelo y conserva su resultado", async () => {
+  reset({
+    "products/p1": { name: "Alfa", price: 100, availability: "disponible", thumb: "t" },
+    "products/p1/photos/1": { data: "foto2", order: 1 },
+    "products/p1/photos/0": { data: "foto1", order: 0 },
+  });
+  const started = [];
+  let resolveDoc; let resolvePhotos;
+  getDocHook = () => { started.push("doc"); return new Promise((r) => { resolveDoc = r; }); };
+  getDocsHook = () => { started.push("photos"); return new Promise((r) => { resolvePhotos = r; }); };
+
+  const pending = store.getProduct("p1");
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual([...started].sort(), ["doc", "photos"], "ambas peticiones arrancan antes de resolverse ninguna");
+
+  resolveDoc({ exists: () => true, data: () => docs["products/p1"] });
+  resolvePhotos({ docs: [{ data: () => ({ data: "foto1" }) }, { data: () => ({ data: "foto2" }) }] });
+  assert.deepEqual(await pending, { id: "p1", name: "Alfa", price: 100, availability: "disponible", thumb: "t", photos: ["foto1", "foto2"] });
+});
+
+test("getProduct: sin documento devuelve null (resultado conservado)", async () => {
+  reset();
+  assert.equal(await store.getProduct("nope"), null);
 });
 
 test("getProductLite: no consulta la subcolección de fotos", async () => {

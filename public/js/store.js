@@ -59,9 +59,12 @@ export async function assignCatalog(ids, catalogId) {
 }
 
 export async function getProduct(id) {
-  const s = await getDoc(doc(db, "products", id));
+  // RF-33: producto y fotos en paralelo (antes en serie); mismo resultado.
+  const [s, ph] = await Promise.all([
+    getDoc(doc(db, "products", id)),
+    getDocs(query(collection(db, "products", id, "photos"), orderBy("order"))),
+  ]);
   if (!s.exists()) return null;
-  const ph = await getDocs(query(collection(db, "products", id, "photos"), orderBy("order")));
   return { id, ...s.data(), photos: ph.docs.map((d) => d.data().data) };
 }
 

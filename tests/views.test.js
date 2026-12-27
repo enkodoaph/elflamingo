@@ -1039,3 +1039,23 @@ test("RF-32 topViewedHTML: un producto bajo pedido muestra «Precio por cotizar�
   assert.ok(!html.includes("98765") && !html.includes(money(98765)), "sin el precio numérico ni formateado");
   assert.ok(!html.includes("424242"), "sin el costo");
 });
+
+/* ---------- RF-33: miniaturas lazy/async ---------- */
+
+test("RF-33 listHTML: las tarjetas desde la tercera llevan loading=lazy y decoding=async; las dos primeras, decoding=async sin lazy obligatorio", () => {
+  const items = [1, 2, 3, 4].map((n) => ({ id: `c${n}`, name: `Prod${n}`, price: 10, thumb: `t${n}`, availability: "disponible" }));
+  const html = listHTML(items);
+  const imgs = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  assert.equal(imgs.length, 4);
+  for (const img of imgs) assert.ok(img.includes('decoding="async"'), `decoding async en ${img}`);
+  assert.ok(imgs[0].includes('src="t1"') && imgs[1].includes('src="t2"'));
+  assert.ok(imgs[2].includes('loading="lazy"'), "tercera tarjeta lazy");
+  assert.ok(imgs[3].includes('loading="lazy"'), "cuarta tarjeta lazy");
+});
+
+test("RF-33 topViewedHTML: las miniaturas llevan decoding=async (lazy opcional en Más vistos)", () => {
+  const html = topViewedHTML(topItems(), { showCounts: false });
+  const imgs = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  assert.equal(imgs.length, 3);
+  for (const img of imgs) assert.ok(img.includes('decoding="async"'), `decoding async en ${img}`);
+});
