@@ -127,8 +127,7 @@ function render(a) {
   refs.cancel.textContent = a.cancelText ?? "Cancelar";
   refs.cancel.hidden = !a.cancelText;
   refs.confirm.textContent = a.confirmText;
-  const dangerConfirm = a.type === "danger" && Boolean(a.cancelText);
-  refs.confirm.classList.toggle("danger", dangerConfirm);
+  const dangerConfirm = a.type === "danger";
   refs.confirm.classList.toggle("btn-danger", dangerConfirm);
   refs.confirm.classList.toggle("btn-primary", !dangerConfirm);
 }

@@ -314,6 +314,25 @@
     - Dado un aviso toast, entonces `#toast` usa `.toast show` y `.toast-body` sin JS de Bootstrap, con el mismo mostrar/ocultar actual.
     - En claro y oscuro los componentes usan el color principal del sitio y no cambia ningún comportamiento, id ni rejilla propia.
 
+- **RF-37 Panel con componentes Bootstrap**: todo el panel de administración usa componentes de Bootstrap 4.6.2 (solo CSS, sin su JS y sin su rejilla) sobre el tema claro/oscuro y el color principal configurable del sitio (RF-18/RF-35/RF-36), conservando la lógica, los ids, la accesibilidad, el orden del DOM y los manejadores, sin cambios de comportamiento.
+  - Las pestañas de escritorio usan `nav nav-pills` (con `nav-link`) y la barra inferior móvil conserva su comportamiento (fija abajo, icono y etiqueta, pestaña activa resaltada, hoja «Más»).
+  - Las secciones del panel son `.card` con `.card-header` (Resumen, Crear, Inventario, Apartados, Ventas, Catálogos, Sitio, contacto y top vistos).
+  - Los formularios usan `form-group`, `form-control`, `custom-select` y `custom-switch` (el interruptor de bajo pedido y los de Sitio); el precio y el costo usan `input-group` con el prefijo «$» (`input-group-prepend`/`input-group-text`).
+  - El Resumen usa tarjetas (`.card`) y barras `.progress`: la distribución por catálogo como progress apilado (varios `.progress-bar` en un `.progress`) y el avance de ganancia realizada como progress.
+  - El Inventario y los apartados usan `.list-group` con insignias de estado (apartados: Nuevo `badge-primary`, Contactado `badge-info`, Cerrado `badge-secondary`; «N apartado(s)» `badge-warning`).
+  - Ventas usa `btn-group` para el periodo, `.table table-sm` en las tablas (subtotales y lista) y las ventas anuladas con `badge-secondary`.
+  - Las alertas modales usan `modal-content` con encabezados de color por tipo (success, warning, danger, info) y botones de Bootstrap.
+  - Todo con el color principal del sitio y en claro y oscuro; sin cambios de comportamiento, sin dependencias nuevas, sin la rejilla ni el JS de Bootstrap. En móvil las filas del inventario y de ventas siguen como tarjetas y el menú ⋯ sigue siendo `<details>` con aspecto de `.dropdown-menu` (sin JS de Bootstrap); la vista previa del color del sitio y la lista de redes usan `.list-group`.
+  - Criterios:
+    - Dadas las pestañas del panel en escritorio, entonces usan `nav nav-pills`/`nav-link` conservando `role="tablist"`, `role="tab"`, `aria-selected` y `aria-controls`; en móvil la barra inferior conserva su comportamiento.
+    - Dadas las secciones del panel, entonces son `.card` con `.card-header`, conservando ids y el orden del DOM (el formulario de Crear mantiene Fotografías, Nombre, Catálogo, precio, costo, existencias y Descripción).
+    - Dados precio y costo en Crear, entonces van en `input-group` con prefijo «$»; bajo pedido y los interruptores de Sitio son `custom-switch`; los campos usan `form-group`/`form-control`/`custom-select`.
+    - Dado el Resumen, entonces sus tarjetas son `.card`, la distribución por catálogo es un progress apilado y el avance de ganancia realizada es un `.progress` con `.progress-bar`.
+    - Dado el Inventario, entonces usa `.list-group`/`list-group-item` y «N apartado(s)» es `badge-warning`; dados los apartados, entonces usan `.list-group` y su estado es `badge-primary` (Nuevo), `badge-info` (Contactado) o `badge-secondary` (Cerrado).
+    - Dado Ventas, entonces el periodo es un `btn-group`, las tablas son `.table table-sm` y la etiqueta «Anulada» es `badge-secondary`.
+    - Dada una alerta modal, entonces usa `modal-content` con encabezado de color según el tipo (success, warning, danger, info), icono, título y botón `close`, y botones de Bootstrap en el pie (`btn-primary`/`btn-outline-secondary` y `btn-danger` en peligro); en móvil los botones van a ancho completo y el modal pegado abajo.
+    - En claro y oscuro los componentes usan el color principal del sitio y no cambia ningún comportamiento, id, `aria-*` ni rejilla propia.
+
 ## Criterios de aceptación
 - Dado un visitante sin sesión, cuando consulta `products_private`, entonces Firestore rechaza la lectura (RF-06).
 - Dado el conjunto de reglas de `firestore.rules`, cuando se ejecutan `tests/rules/firestore.rules.test.js` con el emulador (`npm run test:rules`), entonces el visitante y un usuario autenticado no admin solo leen el catálogo público y no escriben nada salvo crear reservas válidas (RF-29), el admin lee y escribe todas las colecciones, y una colección desconocida niega lectura y escritura a todos; el visitante tampoco puede listar `products_private` con una consulta (RF-06, ADR 0010).
