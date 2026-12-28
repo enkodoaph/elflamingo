@@ -33,9 +33,9 @@
   <link rel="stylesheet" href="css/bootstrap-theme.css">
 </head>
 <body>
-  <header class="top">
+  <header class="top navbar navbar-dark">
     <div class="topbar">
-      <a class="brand" id="brandName" href="#/">El Flamingo</a>
+      <a class="brand navbar-brand" id="brandName" href="#/">El Flamingo</a>
       <nav class="topnav" aria-label="Navegación principal">
         <!-- fi-rr-apps: sección Catálogos (verificar en Uicons 4.0.0) -->
         <a class="top-link" href="#/"><i class="fi fi-rr-apps" aria-hidden="true"></i>Catálogos</a>
@@ -46,11 +46,11 @@
         </button>
       </nav>
       <div class="top-actions">
-        <button id="searchToggle" type="button" class="icon-btn" aria-label="Buscar" aria-expanded="false" aria-controls="searchPanel">
+        <button id="searchToggle" type="button" class="icon-btn navbar-toggler" aria-label="Buscar" aria-expanded="false" aria-controls="searchPanel">
           <!-- fi-rr-search -->
           <i class="fi fi-rr-search" aria-hidden="true"></i>
         </button>
-        <button id="menuBtn" type="button" class="icon-btn" aria-label="Menú" aria-expanded="false" aria-controls="drawer">
+        <button id="menuBtn" type="button" class="icon-btn navbar-toggler" aria-label="Menú" aria-expanded="false" aria-controls="drawer">
           <!-- fi-rr-menu-burger -->
           <i class="fi fi-rr-menu-burger" aria-hidden="true"></i>
         </button>
@@ -79,7 +79,7 @@
     </div>
   </header>
   <main id="app" aria-live="polite"></main>
-  <div id="toast" class="toast" role="status"></div>
+  <div id="toast" class="toast" role="status"><div class="toast-body"></div></div>
   <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="modal-content">
     <div class="modal-header">

@@ -181,7 +181,8 @@ async function initSite() {
   }
 }
 
-const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.className = "toast on"; setTimeout(() => (t.className = "toast"), 2500); };
+const LOADING_HTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <span class="sr-only">Cargando…</span> Cargando…';
+const toast = (m) => { const t = document.getElementById("toast"); if (!t) return; const b = t.querySelector(".toast-body"); if (b) b.textContent = m; else t.textContent = m; t.className = "toast show"; setTimeout(() => (t.className = "toast"), 2500); };
 
 /* RF-31: pinta el conteo de nuevos en todas las insignias (pestaña y Panel). */
 function paintReservationsBadge(count) {
@@ -428,7 +429,7 @@ async function render() {
   const r = parseRoute(location.hash);
   // RF-18: el pie público no se muestra en el panel admin.
   if ($footer) $footer.hidden = r.name === "admin";
-  $app.innerHTML = '<p class="msg">Cargando…</p>';
+  $app.innerHTML = `<p class="msg">${LOADING_HTML}</p>`;
   try {
     if (r.name === "list" || r.name === "catalog") {
       if (r.name === "catalog") filters = { ...filters, catalogId: r.id };
@@ -496,7 +497,7 @@ async function render() {
         const catalog = catalogs.find((c) => c.id === r.id);
         $app.innerHTML = catalogNavHTML(catalogs, catalog ? catalog.id : null) + (catalog
           ? catalogPageHTML(catalog, items, { filters: viewFilters, catalogs, count: total, paging })
-          : '<p class="msg">Catálogo no encontrado. <a href="#/">Ir al catálogo</a></p>');
+          : '<p class="alert alert-warning" role="alert">Catálogo no encontrado. <a href="#/">Ir al catálogo</a></p>');
         if (!catalog) return;
       }
       bindFilters({ catalogs, route: r.name });
@@ -513,11 +514,11 @@ async function render() {
       applySite,
       newReservationsCount: () => newReservationsCount,
     });
-    else $app.innerHTML = '<p class="msg">Página no encontrada. <a href="#/">Ir al catálogo</a></p>';
+    else $app.innerHTML = '<p class="alert alert-warning" role="alert">Página no encontrada. <a href="#/">Ir al catálogo</a></p>';
   } catch (e) {
     console.error(e);
     const msg = describeError(e);
-    $app.innerHTML = `<p class="msg error">${h(msg)}</p>`;
+    $app.innerHTML = `<p class="alert alert-danger" role="alert">${h(msg)}</p>`;
   }
 }
 
@@ -605,8 +606,7 @@ function bindPaging({ effective, full, viewFilters }) {
     if (!state || state.done || !state.cursor || pagingLoading.has(key)) return;
     pagingLoading.add(key);
     button.disabled = true;
-    const box = button.closest(".load-more");
-    if (box) box.innerHTML = '<p class="msg">Cargando…</p>';
+    button.innerHTML = LOADING_HTML;
     try {
       const result = await store.listProductsPage({ catalogId: effective, pageSize: PAGE_SIZE, after: state.cursor });
       pagingCache.set(key, mergePage(state, result));
@@ -665,7 +665,7 @@ async function showDetail(id) {
       const indicator = document.createElement("p");
       indicator.className = "msg photos-loading";
       indicator.dataset.photosLoading = "";
-      indicator.textContent = "Cargando fotos…";
+      indicator.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <span class="sr-only">Cargando fotos…</span> Cargando fotos…';
       const mainPh = $app.querySelector(".main-ph");
       if (mainPh) mainPh.after(indicator);
       else $app.prepend(indicator);
@@ -769,7 +769,7 @@ async function showDetail(id) {
   }
   const [p, catalogs] = await Promise.all([store.getProduct(id), loadCatalogs()]);
   if (!detailCurrent()) return;
-  if (!p) { $app.innerHTML = '<p class="msg">Este producto ya no existe. <a href="#/">Ver catálogo</a></p>'; return; }
+  if (!p) { $app.innerHTML = '<p class="alert alert-warning" role="alert">Este producto ya no existe. <a href="#/">Ver catálogo</a></p>'; return; }
   // RF-11: número de WhatsApp desde Firestore (site/contact); si falla, el de config.js
   let whatsapp = APP.whatsapp;
   try { whatsapp = resolveWhatsapp(await store.getContact(), APP.whatsapp); }
