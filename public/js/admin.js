@@ -68,7 +68,7 @@ const MOBILE_PRIMARY_TABS = ["resumen", "crear", "inventario", "apartados"];
 const MOBILE_MORE_TABS = ["catalogos", "ventas", "sitio"];
 
 function loginHTML() {
-  return `<form class="box login-box" id="login"><h2>Entrar al panel</h2>
+  return `<form class="box login-box card" id="login"><div class="card-header"><h2>Entrar al panel</h2></div>
     <div class="form-group"><label for="em">Correo</label><input class="form-control" id="em" type="email" required autocomplete="username"></div>
     <div class="form-group"><label for="pw">Contraseña</label><input class="form-control" id="pw" type="password" required autocomplete="current-password"></div>
     <p class="err" id="lerr"></p><button class="btn btn-primary">Entrar</button></form>`;
@@ -81,14 +81,14 @@ function panel(tab, activeTab, content) {
 function tabButtonHTML(tab, activeTab, newCount = 0) {
   const selected = tab === activeTab;
   const badge = tab === "apartados" ? newReservationsBadgeHTML(newCount) : "";
-  return `<button type="button" class="admin-tab${selected ? " active" : ""}" role="tab" id="tab-${tab}" data-admin-tab="${tab}" aria-selected="${selected}" aria-controls="panel-${tab}" tabindex="${selected ? "0" : "-1"}">${iconHTML(TAB_ICONS[tab])}<span>${h(TAB_LABELS[tab])}</span>${badge}</button>`;
+  return `<button type="button" class="admin-tab nav-link${selected ? " active" : ""}" role="tab" id="tab-${tab}" data-admin-tab="${tab}" aria-selected="${selected}" aria-controls="panel-${tab}" tabindex="${selected ? "0" : "-1"}">${iconHTML(TAB_ICONS[tab])}<span>${h(TAB_LABELS[tab])}</span>${badge}</button>`;
 }
 
 function tabsHTML(activeTab, newCount = 0) {
   const primary = MOBILE_PRIMARY_TABS.filter((t) => ADMIN_TABS.includes(t)).map((t) => tabButtonHTML(t, activeTab, newCount)).join("");
   const secondary = MOBILE_MORE_TABS.filter((t) => ADMIN_TABS.includes(t)).map((t) => tabButtonHTML(t, activeTab, newCount)).join("");
   const moreActive = MOBILE_MORE_TABS.includes(activeTab);
-  return `<div class="admin-tabs" role="tablist" aria-label="Secciones del panel">${primary}<div class="admin-more"><button type="button" class="admin-tab admin-more-btn${moreActive ? " active" : ""}" id="adminMoreBtn" aria-expanded="false" aria-haspopup="true" aria-controls="adminMoreSheet">${iconHTML("fi-rr-menu-burger")}<span>Más</span></button><div class="admin-more-sheet" id="adminMoreSheet" hidden>${secondary}</div></div></div>`;
+  return `<div class="admin-tabs nav nav-pills" role="tablist" aria-label="Secciones del panel">${primary}<div class="admin-more"><button type="button" class="admin-tab admin-more-btn nav-link${moreActive ? " active" : ""}" id="adminMoreBtn" aria-expanded="false" aria-haspopup="true" aria-controls="adminMoreSheet">${iconHTML("fi-rr-menu-burger")}<span>Más</span></button><div class="admin-more-sheet" id="adminMoreSheet" hidden>${secondary}</div></div></div>`;
 }
 
 function setAdminMoreOpen(open) {
@@ -188,7 +188,7 @@ function renderSiteSocials() {
   list.innerHTML = siteSocials.length
     ? siteSocials.map((url, i) => {
       const net = detectNetwork(url);
-      return `<div class="social-row">
+      return `<div class="social-row list-group-item">
         <span class="social-row-icon">${iconHTML(net.icon)}</span>
         <span class="social-row-text"><strong>${h(net.label)}</strong><small>${h(url)}</small></span>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-remove-social="${i}" aria-label="Quitar ${h(net.label)}">Quitar</button>
@@ -550,13 +550,13 @@ function productRowHTML(p, catalogs, priv, newCounts = {}) {
   const delBtn = `<button type="button" class="btn btn-danger btn-sm" data-del="${h(p.id)}">${iconHTML("fi-rr-trash")}Borrar</button>`;
   // RF-31: etiqueta de apartados nuevos del producto.
   const newCount = Number.isFinite(newCounts?.[p.id]) && newCounts[p.id] > 0 ? Math.floor(newCounts[p.id]) : 0;
-  const reserveTag = newCount > 0 ? ` · ${h(`${newCount} apartado(s)`)}` : "";
+  const reserveTag = newCount > 0 ? ` <span class="badge badge-warning badge-pill reservations-tag">${h(`${newCount} apartado(s)`)}</span>` : "";
   const detail = preorder
     ? `Precio: — · ${h(catalogName)} · Bajo pedido · Vendidas: ${h(String(sold))}${reserveTag}`
     : `${formatPrice(p.price, APP)} · ${h(catalogName)} · Existencias: ${h(String(stock))} · Vendidas: ${h(String(sold))}${reserveTag}`;
-  return `<div class="arow"><img src="${h(p.thumb)}" alt=""><div class="n"><strong>${h(p.name)}</strong><br><small>${detail}</small></div>
+  return `<div class="arow list-group-item"><img src="${h(p.thumb)}" alt=""><div class="n"><strong>${h(p.name)}</strong><br><small>${detail}</small></div>
       <div class="arow-desktop">${viewBtn}${editBtn}${sellBtn}${delBtn}</div>
-      <div class="arow-mobile">${sellBtn}<details class="row-menu"><summary class="btn btn-outline-secondary btn-sm row-menu-toggle" aria-label="Más acciones">⋯</summary><div class="row-menu-list">${viewBtn}${editBtn}${delBtn}</div></details></div></div>`;
+      <div class="arow-mobile">${sellBtn}<details class="row-menu"><summary class="btn btn-outline-secondary btn-sm row-menu-toggle" aria-label="Más acciones">⋯</summary><div class="row-menu-list dropdown-menu">${viewBtn}${editBtn}${delBtn}</div></details></div></div>`;
 }
 
 function renderInventory(list, catalogs, priv, newCounts = {}) {
@@ -885,13 +885,22 @@ async function loadSales(catalogs) {
 }
 
 function bindSales(catalogs) {
-  const periodSel = document.getElementById("salesPeriod");
+  const periodGroup = document.getElementById("salesPeriod");
   const catalogSel = document.getElementById("salesCatalog");
   const customBox = document.getElementById("salesCustom");
   const fromIn = document.getElementById("salesFrom");
   const toIn = document.getElementById("salesTo");
-  periodSel?.addEventListener("change", async () => {
-    salesPeriod = periodSel.value;
+  periodGroup?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-sales-period]");
+    if (!btn) return;
+    salesPeriod = btn.dataset.salesPeriod;
+    periodGroup.querySelectorAll("[data-sales-period]").forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.classList.toggle("btn-primary", active);
+      b.classList.toggle("btn-outline-secondary", !active);
+      b.setAttribute("aria-pressed", String(active));
+    });
     if (customBox) customBox.hidden = salesPeriod !== "custom";
     await loadSales(catalogs);
   });
@@ -1159,15 +1168,15 @@ export async function showAdmin(ctx) {
   try { topStats = await store.listTopStats(TOP_ADMIN_COUNT); }
   catch { topStats = []; }
   const topAdminItems = pickTop(topStats, list, { count: TOP_ADMIN_COUNT, minViews: 1 });
-  const topAdminCard = `<section class="top-admin-card" aria-label="Más vistos">
-      <h3>Más vistos</h3>
+  const topAdminCard = `<section class="top-admin-card card" aria-label="Más vistos">
+      <div class="card-header"><h3>Más vistos</h3></div>
       ${topAdminItems.length
         ? `<ol class="top-admin-list">${topAdminItems.map((it) => `<li><span class="top-admin-name">${h(it.product.name ?? "")}</span><strong class="top-admin-views">${h(`${it.views} ${it.views === 1 ? "vista" : "vistas"}`)}</strong></li>`).join("")}</ol>`
         : `<p class="msg">${h("Aún no hay vistas registradas.")}</p>`}
       <p class="hint">${h("Las vistas se cuentan una vez por visitante y sesión.")}</p>
     </section>`;
-  const contactCard = `<section class="contact-card" id="contactCard" aria-label="Contacto de WhatsApp">
-      <h3>Contacto de WhatsApp</h3>
+  const contactCard = `<section class="contact-card card" id="contactCard" aria-label="Contacto de WhatsApp">
+      <div class="card-header"><h3>Contacto de WhatsApp</h3></div>
       <div class="form-group"><label for="waNumber">Número de WhatsApp</label>
       <input class="form-control" type="tel" id="waNumber" inputmode="tel" enterkeyhint="next" autocomplete="off" value="${h(currentWa)}" placeholder="código de país + número, sin + ni espacios. Ej. 52XXXXXXXXXX"></div>
       <p class="err" id="waErr" role="alert"></p>
@@ -1175,8 +1184,8 @@ export async function showAdmin(ctx) {
     </section>`;
   const eyeSupported = typeof window !== "undefined" && typeof window.EyeDropper === "function";
   const eyeHidden = eyeSupported ? "" : " hidden";
-  const siteCard = `<section class="site-settings-card" id="siteCard" aria-label="Apariencia y pie de página">
-      <h3>Apariencia y pie de página</h3>
+  const siteCard = `<section class="site-settings-card card" id="siteCard" aria-label="Apariencia y pie de página">
+      <div class="card-header"><h3>Apariencia y pie de página</h3></div>
       <div class="form-group"><label for="siteName">Nombre del sitio</label>
       <input class="form-control" id="siteName" type="text" maxlength="60" autocomplete="off"></div>
       <div class="form-group"><label for="siteFooterText">Texto del pie de página</label>
@@ -1210,13 +1219,13 @@ export async function showAdmin(ctx) {
           <p class="err" id="siteFooterHexErr" role="alert"></p>
         </div>
       </div>
-      <div class="site-preview" id="sitePreview" aria-label="Vista previa del sitio">
-        <div class="site-preview-header" id="sitePreviewHeader">
+      <div class="site-preview list-group" id="sitePreview" aria-label="Vista previa del sitio">
+        <div class="site-preview-header list-group-item" id="sitePreviewHeader">
           <span class="site-preview-brand" id="sitePreviewBrand">El Flamingo</span>
           <span class="site-preview-btn" id="sitePreviewBtn">Botón</span>
         </div>
-        <div class="site-preview-body">Vista previa del encabezado, botones y pie</div>
-        <div class="site-preview-footer" id="sitePreviewFooter">
+        <div class="site-preview-body list-group-item">Vista previa del encabezado, botones y pie</div>
+        <div class="site-preview-footer list-group-item" id="sitePreviewFooter">
           <p class="site-preview-footer-text" id="sitePreviewFooterText"></p>
           <div class="site-preview-socials" id="sitePreviewSocials"></div>
         </div>
@@ -1229,7 +1238,7 @@ export async function showAdmin(ctx) {
           <button type="button" class="btn btn-primary" id="socialAdd">Agregar</button>
         </div>
         <p class="err" id="socialErr" role="alert"></p>
-        <div id="socialList" class="social-list"></div>
+        <div id="socialList" class="social-list list-group"></div>
       </div>
       <div class="top-viewed-settings">
         <h4>Más vistos</h4>
@@ -1243,20 +1252,20 @@ export async function showAdmin(ctx) {
       </p>
     </section>`;
   // RF-13: botones para crear un producto directamente en un catálogo (icono fi-rr-plus)
-  const createButtons = `<section class="catalog-create-row" aria-label="Crear producto en un catálogo">
-      <h3>Crear producto en</h3>
+  const createButtons = `<section class="catalog-create-row card" aria-label="Crear producto en un catálogo">
+      <div class="card-header"><h3>Crear producto en</h3></div>
       <div class="catalog-create-buttons">${catalogs.map((c) => `<button type="button" class="btn btn-outline-secondary" data-create-in="${h(c.id)}">${iconHTML("fi-rr-plus")}Crear en ${h(c.name)}</button>`).join("")}</div>
     </section>`;
   const catalogOptions = catalogs.map((c) => `<option value="${h(c.id)}">${h(c.name)}</option>`).join("");
   const inventoryCatalogOptions = `<option value="">Todos</option>${catalogs.map((c) => `<option value="${h(c.id)}">${h(c.name)}</option>`).join("")}`;
   // Iconos: el del catálogo (validado) y fi-rr-edit.
-  const catalogRows = catalogs.map((c) => `<div class="catalog-admin-row">
+  const catalogRows = catalogs.map((c) => `<div class="catalog-admin-row list-group-item">
       ${iconHTML(c.icon)}
       <span class="n">${h(c.name)}</span>
       <button type="button" class="btn btn-outline-secondary btn-sm" data-edit-catalog="${h(c.id)}">${iconHTML("fi-rr-edit")}Editar</button>
     </div>`).join("");
-  const catalogCard = `<section class="catalog-form" id="catalogCard" aria-label="Nuevo catálogo">
-      <h3 id="catalogFormTitle">Nuevo catálogo</h3>
+  const catalogCard = `<section class="catalog-form card" id="catalogCard" aria-label="Nuevo catálogo">
+      <div class="card-header"><h3 id="catalogFormTitle">Nuevo catálogo</h3></div>
       <div class="form-group"><label for="catName">Nombre</label><input class="form-control" id="catName" maxlength="40">
       <div class="err" data-ce="name"></div></div>
       <div class="form-group"><label for="catIcon">Icono</label><input class="form-control" id="catIcon" value="fi-rr-box" autocomplete="off">
@@ -1264,21 +1273,21 @@ export async function showAdmin(ctx) {
       <p class="err" id="catErr" role="alert"></p>
       <p class="catalog-form-actions"><button type="button" class="btn btn-primary" id="catSave">Crear catálogo</button><button type="button" class="btn btn-outline-secondary" id="catCancel">Cancelar</button></p>
       <h4>Catálogos existentes</h4>
-      <div class="catalog-admin-list">${catalogRows}</div>
+      <div class="catalog-admin-list list-group">${catalogRows}</div>
     </section>`;
   // RF-19: productos antiguos sin catalogId; se asignan al primer catálogo.
   const orphans = missingCatalog(list);
   const firstCatalog = catalogs[0] ?? null;
-  const orphanCard = `<section class="catalog-form" id="orphanCard" aria-label="Productos sin catálogo">
-      <h3>Productos sin catálogo</h3>
+  const orphanCard = `<section class="catalog-form card" id="orphanCard" aria-label="Productos sin catálogo">
+      <div class="card-header"><h3>Productos sin catálogo</h3></div>
       <p class="hint" id="orphanCount">${h(`${orphans.length} producto(s) sin catálogo`)}</p>
       <p class="catalog-form-actions"><button type="button" class="btn btn-primary" id="orphanAssign"${!orphans.length || !firstCatalog ? " disabled" : ""}>Asignarles ${h(firstCatalog?.name ?? "")}</button></p>
       <p class="err" id="orphanErr" role="alert"></p>
     </section>`;
   // RF-21: orden de DOM = orden visual; sin order de CSS.
   const createForm = `${createButtons}
-    <form class="box" id="pf" novalidate>
-      <h3 id="ft">Nuevo producto</h3>
+    <form class="box card" id="pf" novalidate>
+      <div class="card-header"><h3 id="ft">Nuevo producto</h3></div>
       <div class="form-group"><label for="files">Fotografías (1 a ${MAX_PHOTOS})</label><div class="slots" id="slots"></div>
       <input type="file" id="files" accept="image/*" multiple><div class="err" data-e="photos"></div></div>
       <div class="form-group"><label for="name">Nombre</label><input class="form-control" id="name" maxlength="80" enterkeyhint="next" autocomplete="off"><div class="err" data-e="name"></div></div>
@@ -1286,8 +1295,8 @@ export async function showAdmin(ctx) {
       <div class="form-group custom-control custom-switch preorder-switch"><input type="checkbox" class="custom-control-input" id="preorder"><label class="custom-control-label" for="preorder">Producto bajo pedido (sin precio ni existencias)</label></div>
       <p class="hint">Sin precio ni existencias: se cotiza por WhatsApp y el costo real se captura al registrar la venta.</p>
       <div id="priceCostFields">
-      <div class="ef-row"><div class="form-group"><label for="price">Precio al público (${APP.currency})</label><input class="form-control" id="price" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="err" data-e="price"></div></div>
-      <div class="form-group"><label for="cost">Precio de inversión</label><input class="form-control" id="cost" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="err" data-e="cost"></div></div></div>
+      <div class="ef-row"><div class="form-group"><label for="price">Precio al público (${APP.currency})</label><div class="input-group"><div class="input-group-prepend"><span class="input-group-text">$</span></div><input class="form-control" id="price" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div><div class="err" data-e="price"></div></div>
+      <div class="form-group"><label for="cost">Precio de inversión</label><div class="input-group"><div class="input-group-prepend"><span class="input-group-text">$</span></div><input class="form-control" id="cost" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div><div class="err" data-e="cost"></div></div></div>
       </div>
       <p id="mg" class="msg" style="padding:.3rem;text-align:left"></p>
       <div id="stockField" class="form-group">
@@ -1298,22 +1307,21 @@ export async function showAdmin(ctx) {
       <div class="form-group"><label for="description">Descripción</label><textarea class="form-control" id="description" rows="4" maxlength="2000" enterkeyhint="next" autocomplete="off"></textarea><div class="err" data-e="description"></div></div>
       <p class="form-actions" style="display:flex;gap:.6rem"><button class="btn btn-primary" id="save">Guardar producto</button><button type="button" class="btn btn-outline-secondary" id="btnClear">Limpiar</button></p>
     </form>`;
-  const inventoryPanel = `<div class="panel inventory-panel">
-      <h3>Productos (${list.length})</h3>
+  const inventoryPanel = `<div class="panel inventory-panel card">
+      <div class="card-header"><h3>Productos (${list.length})</h3></div>
       <div class="inventory-filters">
         <div class="form-group filter-field"><label for="invCatalog">Catálogo</label><select class="custom-select" id="invCatalog">${inventoryCatalogOptions}</select></div>
         <div class="form-group filter-field filter-grow"><label for="invQ">Buscar por nombre</label><input class="form-control" id="invQ" type="search" value="${h(inventoryQuery)}" placeholder="Buscar producto" autocomplete="off"></div>
       </div>
-      <div id="invList"></div>
+      <div id="invList" class="list-group inventory-list"></div>
       <p class="inventory-more"><button type="button" class="btn btn-outline-secondary" id="invMore" hidden>Mostrar más</button></p>
     </div>`;
 
-  const salesPeriodOptions = SALES_PERIODS.map(([id, label]) => `<option value="${h(id)}"${salesPeriod === id ? " selected" : ""}>${h(label)}</option>`).join("");
   const salesCatalogOptions = `<option value="">Todos</option>${catalogs.map((c) => `<option value="${h(c.id)}"${salesCatalog === c.id ? " selected" : ""}>${h(c.name)}</option>`).join("")}`;
-  const salesPanel = `<div class="panel sales-panel">
-      <h3>Ventas</h3>
+  const salesPanel = `<div class="panel sales-panel card">
+      <div class="card-header"><h3>Ventas</h3></div>
       <div class="sales-filters">
-        <div class="form-group filter-field"><label for="salesPeriod">Periodo</label><select class="custom-select" id="salesPeriod">${salesPeriodOptions}</select></div>
+        <div class="form-group filter-field sales-period-field"><span class="sales-period-label" id="salesPeriodLabel">Periodo</span><div class="btn-group sales-period" role="group" aria-labelledby="salesPeriodLabel" id="salesPeriod">${SALES_PERIODS.map(([id, label]) => `<button type="button" class="btn btn-sm ${salesPeriod === id ? "btn-primary active" : "btn-outline-secondary"} sales-period-btn" data-sales-period="${h(id)}" aria-pressed="${salesPeriod === id}">${h(label)}</button>`).join("")}</div></div>
         <div class="form-group filter-field"><label for="salesCatalog">Catálogo</label><select class="custom-select" id="salesCatalog">${salesCatalogOptions}</select></div>
         <div class="form-group filter-field sales-custom" id="salesCustom"${salesPeriod === "custom" ? "" : " hidden"}>
           <label for="salesFrom">Desde</label><input class="form-control" type="date" id="salesFrom" value="${h(salesFrom)}">
@@ -1323,15 +1331,15 @@ export async function showAdmin(ctx) {
       <p class="sales-actions"><button type="button" class="btn btn-outline-secondary" id="salesCsv">Descargar CSV</button><button type="button" class="btn btn-outline-secondary" id="salesPrint">Imprimir corte</button></p>
       <p class="err" id="salesErr" role="alert"></p>
       <div id="salesReport"><p class="msg">Cargando ventas…</p></div>
-      <div class="sales-recalculate">
-        <h3>Totales del Resumen</h3>
-        <p>Los totales del Resumen se calculan con las ventas registradas. Si algo no cuadra, puedes recalcularlos.</p>
-        <p><button type="button" class="btn btn-outline-secondary" id="salesRecalculate">Recalcular totales de ventas</button></p>
+      <div class="sales-recalculate card">
+        <div class="card-header"><h3>Totales del Resumen</h3></div>
+        <div class="card-body"><p>Los totales del Resumen se calculan con las ventas registradas. Si algo no cuadra, puedes recalcularlos.</p>
+        <p><button type="button" class="btn btn-outline-secondary" id="salesRecalculate">Recalcular totales de ventas</button></p></div>
       </div>
     </div>`;
 
-  const reservationsPanel = `<div class="panel reservations-panel">
-      <h3>Apartados</h3>
+  const reservationsPanel = `<div class="panel reservations-panel card">
+      <div class="card-header"><h3>Apartados</h3></div>
       <div class="reservations-filters">
         <div class="form-group filter-field"><label for="resFilter">Estado</label><select class="custom-select" id="resFilter">
           <option value="nuevo"${reservationsFilter === "nuevo" ? " selected" : ""}>Nuevos</option>

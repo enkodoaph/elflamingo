@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ADMIN = fs.readFileSync(path.join(ROOT, "public", "js", "admin.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "public", "css", "styles.css"), "utf8");
+const THEME_CSS = fs.readFileSync(path.join(ROOT, "public", "css", "bootstrap-theme.css"), "utf8");
+const ALERTS = fs.readFileSync(path.join(ROOT, "public", "js", "alerts.js"), "utf8");
 
 const createForm = ADMIN.slice(ADMIN.indexOf("const createForm ="), ADMIN.indexOf("const inventoryPanel ="));
 const mobileCss = CSS.slice(CSS.indexOf("@media(max-width:760px)"));
@@ -291,6 +293,64 @@ test("RF-32: la tarjeta de Sitio tiene los dos interruptores de Más vistos con 
   assert.ok(siteCard.includes("Mostrar el número de vistas"), "etiqueta de las cifras");
   assert.match(siteCard, /for="siteShowTopViewed"/, "label asociado a showTopViewed");
   assert.match(siteCard, /for="siteShowViewCounts"/, "label asociado a showViewCounts");
+});
+
+test("RF-37: pestañas de escritorio con nav nav-pills y nav-link conservando role y aria", () => {
+  const tabs = ADMIN.slice(ADMIN.indexOf("function tabButtonHTML"), ADMIN.indexOf("function setAdminMoreOpen"));
+  assert.ok(tabs.includes("admin-tabs nav nav-pills"), "contenedor nav-pills");
+  assert.ok(tabs.includes("admin-tab nav-link"), "pestañas nav-link");
+  assert.ok(tabs.includes('role="tablist"'), "role tablist conservado");
+});
+
+test("RF-37: las secciones del panel son card con card-header", () => {
+  for (const cls of ["contact-card card", "site-settings-card card", "catalog-form", "panel inventory-panel card", "panel sales-panel card", "panel reservations-panel card"]) {
+    assert.ok(ADMIN.includes(cls), `sección card: ${cls}`);
+  }
+  assert.ok(ADMIN.includes("card-header"), "card-header en las secciones");
+  assert.ok(ADMIN.includes('class="box card" id="pf"') || ADMIN.includes('class="box card"'), "formulario Crear como card");
+});
+
+test("RF-37: precio y costo con input-group y prefijo $, switches custom-switch", () => {
+  const priceFields = createForm.slice(createForm.indexOf('id="priceCostFields"'), createForm.indexOf('id="stockField"'));
+  assert.ok(priceFields.includes("input-group"), "input-group en precio/costo");
+  assert.equal((priceFields.match(/input-group-text/g) || []).length, 2, "dos prefijos input-group-text");
+  assert.ok(priceFields.includes('class="input-group-text">$</span>'), "prefijo $");
+  assert.ok(ADMIN.includes("custom-control custom-switch preorder-switch"), "bajo pedido custom-switch");
+  assert.ok(ADMIN.includes('id="siteShowTopViewed"'), "interruptor Sitio conservado");
+});
+
+test("RF-37: Inventario list-group, N apartado(s) badge-warning y menú dropdown-menu sin dejar de ser details", () => {
+  const row = ADMIN.slice(ADMIN.indexOf("function productRowHTML"), ADMIN.indexOf("function renderInventory"));
+  assert.ok(row.includes("arow list-group-item"), "fila list-group-item");
+  assert.ok(row.includes("badge badge-warning"), "N apartado(s) badge-warning");
+  assert.match(row, /<details class="row-menu">/, "menú sigue siendo details");
+  assert.ok(row.includes("row-menu-list dropdown-menu"), "desplegable dropdown-menu");
+  assert.ok(ADMIN.includes('id="invList" class="list-group'), "invList list-group");
+});
+
+test("RF-37: Ventas usa btn-group para el periodo conservando id salesPeriod", () => {
+  const salesPanel = ADMIN.slice(ADMIN.indexOf("const salesPanel ="), ADMIN.indexOf("const reservationsPanel ="));
+  assert.ok(salesPanel.includes("btn-group"), "btn-group de periodo");
+  assert.ok(salesPanel.includes('id="salesPeriod"'), "id salesPeriod conservado");
+  assert.ok(salesPanel.includes("data-sales-period"), "botones de periodo");
+});
+
+test("RF-37: vista previa del sitio y lista de redes con list-group", () => {
+  assert.ok(ADMIN.includes('class="site-preview list-group"') || ADMIN.includes("site-preview list-group"), "vista previa list-group");
+  assert.ok(ADMIN.includes('id="socialList" class="social-list list-group"'), "socialList list-group");
+  const render = ADMIN.slice(ADMIN.indexOf("function renderSiteSocials"), ADMIN.indexOf("function setSiteColor"));
+  assert.ok(render.includes("social-row list-group-item"), "redes list-group-item");
+});
+
+test("RF-37: alertas con encabezado de color por tipo en el puente y botones Bootstrap", () => {
+  for (const type of ["success", "warning", "danger", "info"]) {
+    assert.ok(THEME_CSS.includes(`#alertDialog.alert-${type} .modal-header`), `encabezado ${type} en el puente`);
+  }
+  assert.ok(ALERTS.includes("modal-content"), "modal-content");
+  assert.ok(ALERTS.includes("btn btn-outline-secondary alert-cancel"), "cancelar btn-outline-secondary");
+  assert.ok(ALERTS.includes("btn btn-primary alert-confirm"), "confirmar btn-primary");
+  assert.ok(ALERTS.includes("btn-danger"), "peligro btn-danger");
+  assert.doesNotMatch(ALERTS, /classList\.toggle\("danger"/, "sin clase propia danger");
 });
 
 test("RF-32: los interruptores se cargan con fillSiteForm y se guardan con el resto de ajustes", () => {

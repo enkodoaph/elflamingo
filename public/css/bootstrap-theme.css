@@ -98,6 +98,17 @@
 .navbar-toggler{min-width:44px;min-height:44px}
 .social-link.btn{width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;padding:0}
 
+/* RF-37: panel admin con componentes Bootstrap (sin JS ni rejilla de Bootstrap). */
+.card-header{background-color:var(--surface);border-bottom:1px solid var(--line);color:var(--ink)}
+.summary-card .card-header,.catalog-summary-card .card-header{padding:0;background:transparent;border-bottom:0}
+.summary-card .card-body,.catalog-summary-card .card-body{padding:0}
+.btn-group{display:inline-flex;flex-wrap:wrap}
+.sales-period-label{display:block;font-weight:600;margin:.8rem 0 .25rem;font-size:.8rem;color:var(--mute)}
+#alertDialog.alert-success .modal-header{background-color:color-mix(in srgb,var(--ok) 18%,var(--card));border-bottom-color:var(--ok)}
+#alertDialog.alert-warning .modal-header{background-color:color-mix(in srgb,var(--warn) 18%,var(--card));border-bottom-color:var(--warn)}
+#alertDialog.alert-danger .modal-header{background-color:color-mix(in srgb,var(--bad) 14%,var(--card));border-bottom-color:var(--bad)}
+#alertDialog.alert-info .modal-header{background-color:color-mix(in srgb,var(--blue,#2f6bff) 14%,var(--card));border-bottom-color:var(--blue,#2f6bff)}
+
 :focus-visible{outline:3px solid var(--blue,#2f6bff);outline-offset:2px}
 
 @supports not (color: color-mix(in srgb, red, blue)){
@@ -105,6 +116,7 @@
   .alert-info{background-color:var(--surface)}
   .alert-warning{background-color:var(--surface)}
   .alert-danger{background-color:var(--surface)}
+  #alertDialog.alert-success .modal-header,#alertDialog.alert-warning .modal-header,#alertDialog.alert-danger .modal-header,#alertDialog.alert-info .modal-header{background-color:var(--surface)}
   .btn:focus,.btn.focus,.form-control:focus,.custom-select:focus{box-shadow:none}
 }
 

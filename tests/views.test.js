@@ -1142,3 +1142,52 @@ test("RF-36 pie y Panel: redes circulares y insignia badge-danger badge-pill", (
   assert.ok(html.includes('aria-label="Instagram"'), "aria-label conservado");
   assert.ok(newReservationsBadgeHTML(3).includes("badge badge-danger badge-pill") || (newReservationsBadgeHTML(3).includes("badge-danger") && newReservationsBadgeHTML(3).includes("badge-pill")), "insignia Panel badge-pill");
 });
+
+/* ---------- RF-37: panel con componentes Bootstrap ---------- */
+
+test("RF-37 reservationRowHTML: insignia de estado por tipo (Nuevo badge-primary, Contactado badge-info, Cerrado badge-secondary)", () => {
+  const nuevo = reservationRowHTML(RESERVATIONS_RF31[0], { siteName: "El Flamingo" });
+  assert.ok(nuevo.includes("badge badge-primary"), "Nuevo badge-primary");
+  assert.ok(nuevo.includes(">Nuevo</span>"), "texto Nuevo");
+  const contactado = reservationRowHTML(RESERVATIONS_RF31[2], { siteName: "El Flamingo" });
+  assert.ok(contactado.includes("badge badge-info"), "Contactado badge-info");
+  assert.ok(contactado.includes(">Contactado</span>"), "texto Contactado");
+  const cerrado = reservationRowHTML(RESERVATIONS_RF31[3], { siteName: "El Flamingo" });
+  assert.ok(cerrado.includes("badge badge-secondary"), "Cerrado badge-secondary");
+  assert.ok(cerrado.includes(">Cerrado</span>"), "texto Cerrado");
+});
+
+test("RF-37 reservationsHTML usa list-group y cada fila es list-group-item", () => {
+  const html = reservationsHTML(RESERVATIONS_RF31, { siteName: "El Flamingo" });
+  assert.ok(html.includes("list-group"), "list-group de apartados");
+  assert.ok(html.includes("list-group-item"), "filas list-group-item");
+});
+
+test("RF-37 catalogSummaryHTML: distribución como progress apilado y avance como progress", () => {
+  const result = byCatalogAB();
+  const html = catalogSummaryHTML(result, investmentShares(result.rows));
+  assert.match(html, /class="progress investment-bar" role="img" aria-label="[^"]*9\.1%[^"]*90\.9%/, "progress apilado con role=img y aria-label");
+  assert.ok(html.includes("progress-bar investment-segment seg-1"), "segmento 1 como progress-bar");
+  assert.ok(html.includes("progress-bar investment-segment seg-2"), "segmento 2 como progress-bar");
+  assert.ok(html.includes("width:9.1%"), "ancho 9,1% del segmento");
+  assert.ok(html.includes("width:90.9%"), "ancho 90,9% del segmento");
+  assert.ok(html.includes("progress catalog-progress"), "avance de ganancia realizada como progress");
+  assert.ok(html.includes("progress-bar catalog-progress-fill"), "avance con progress-bar");
+});
+
+test("RF-37 Resumen: las tarjetas son card", () => {
+  assert.ok(summaryHTML(summaryAB()).includes("summary-card card"), "tarjetas del resumen como card");
+  const result = byCatalogAB();
+  const html = catalogSummaryHTML(result, investmentShares(result.rows));
+  assert.ok(html.includes("catalog-summary-card card"), "tarjetas por catálogo como card");
+});
+
+test("RF-37 Ventas: tablas table table-sm y la anulada con badge-secondary", () => {
+  const html = salesReportHTML({ summary: summarizeSales(SALES_RF26, SALES_CATALOGS), sales: SALES_RF26, catalogs: SALES_CATALOGS, truncated: false });
+  assert.ok(html.includes("table table-sm sales-subtotals"), "subtotales table-sm");
+  assert.ok(html.includes("table table-sm sales-table"), "lista table-sm");
+  const anulada = salesRowHTML(SALES_RF26[2], SALES_CATALOGS);
+  assert.ok(anulada.includes("badge badge-secondary"), "Anulada badge-secondary");
+  assert.ok(anulada.includes("sales-voided-tag"), "etiqueta anulada conservada");
+  assert.ok(anulada.includes(">Anulada</span>"), "texto Anulada");
+});

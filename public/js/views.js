@@ -313,9 +313,9 @@ export function summaryHTML(s) {
   const profitClass = profit > 0 ? " ok" : profit < 0 ? " bad" : "";
 
   const card = (title, value, sub = "", cls = "") => `
-    <article class="summary-card">
-      <h3 class="summary-title">${title}</h3>
-      <p class="summary-value${cls}">${value}</p>${sub}
+    <article class="summary-card card">
+      <h3 class="summary-title card-header">${title}</h3>
+      <div class="card-body"><p class="summary-value${cls}">${value}</p>${sub}</div>
     </article>`;
 
   const profitSub = `<p class="summary-sub">Realizada: ${h(money(realizedProfit))} · Por realizar: ${h(money(pendingProfit))}</p>`
@@ -381,7 +381,7 @@ export function catalogSummaryHTML(result, shares) {
 
   const segClass = (i) => `seg-${(i % 5) + 1}`;
   const segments = effectiveShares.map((s, i) =>
-    `<span class="investment-segment ${segClass(i)}" style="width:${pctText(s.percent)}%" aria-hidden="true"></span>`
+    `<div class="progress-bar investment-segment ${segClass(i)}" style="width:${pctText(s.percent)}%" aria-hidden="true"></div>`
   ).join("");
   const ariaLabel = `Distribución de la inversión: ${effectiveShares.map((s) => `${h(String(s.name ?? ""))} ${pctText(s.percent)}%`).join(", ")}`;
   const legend = effectiveShares.map((s, i) =>
@@ -400,8 +400,9 @@ export function catalogSummaryHTML(result, shares) {
     const withoutCostNote = withoutCost > 0
       ? `<p class="catalog-summary-warn">${h(String(withoutCost))} producto(s) sin costo registrado, no incluidos en los importes</p>`
       : "";
-    return `<article class="catalog-summary-card p${(i % 5) + 1}">
-      <h4 class="catalog-summary-name">${iconHTML(catalog.icon)}${h(String(catalog.name ?? ""))}</h4>
+    return `<article class="catalog-summary-card card p${(i % 5) + 1}">
+      <h4 class="catalog-summary-name card-header">${iconHTML(catalog.icon)}${h(String(catalog.name ?? ""))}</h4>
+      <div class="card-body">
       <p class="catalog-summary-row"><span>Inversión</span><strong>${h(money(num(s.investment)))}</strong></p>
       <p class="catalog-summary-row"><span>Ganancia esperada</span><strong>${h(money(expected))}</strong></p>
       ${hasMargin ? `<p class="summary-sub">Margen: ${h(String(marginPct))}%</p>` : ""}
@@ -409,13 +410,14 @@ export function catalogSummaryHTML(result, shares) {
       <p class="summary-sub">${h(`${num(s.stockUnits)} piezas en existencia · ${num(s.soldUnits)} vendidas`)}</p>
       ${estimatedUnitsNote(num(s.estimatedUnits))}
       ${withoutCostNote}
+      </div>
     </article>`;
   }).join("");
 
   return `<section class="catalog-summary" aria-label="Por catálogo">
     <h3 class="catalog-summary-title">Por catálogo</h3>
     <div class="investment-distribution">
-      <div class="investment-bar" role="img" aria-label="${ariaLabel}">${segments}</div>
+      <div class="progress investment-bar" role="img" aria-label="${ariaLabel}">${segments}</div>
       <ul class="investment-legend">${legend}</ul>
     </div>
     <div class="catalog-summary-grid">${cards}
@@ -464,7 +466,7 @@ export function salesRowHTML(sale, catalogs = []) {
   const cid = catalogOf(s);
   const cell = (label, html) => `<td data-label="${h(label)}">${html}</td>`;
   const preorderTag = s.fulfillment === "preorder" ? ` <span class="badge badge-primary sales-preorder-tag">${h("Pedido")}</span>` : "";
-  const product = `${h(String(s.productName ?? ""))}${preorderTag}${voided ? ` <span class="badge badge-danger sales-voided-tag">${h("Anulada")}</span>` : ""}`;
+  const product = `${h(String(s.productName ?? ""))}${preorderTag}${voided ? ` <span class="badge badge-secondary sales-voided-tag">${h("Anulada")}</span>` : ""}`;
   const action = !voided && s.id != null && s.id !== ""
     ? `<button type="button" class="btn btn-outline-secondary btn-sm sales-void" data-void="${h(String(s.id))}">Anular</button>`
     : "";
@@ -493,9 +495,9 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
   const hasMargin = marginPct !== null && Number.isFinite(marginPct);
   const profitClass = profit > 0 ? " ok" : profit < 0 ? " bad" : "";
   const card = (title, value, sub = "", cls = "") => `
-    <article class="summary-card">
-      <h3 class="summary-title">${title}</h3>
-      <p class="summary-value${cls}">${value}</p>${sub}
+    <article class="summary-card card">
+      <h3 class="summary-title card-header">${title}</h3>
+      <div class="card-body"><p class="summary-value${cls}">${value}</p>${sub}</div>
     </article>`;
   const cards = [
     card("Piezas vendidas", h(String(num(summary?.count)))),
@@ -514,7 +516,7 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
   const subtotals = byCatalog.length
     ? `<section class="sales-by-catalog" aria-label="Subtotales por catálogo">
         <h3>Por catálogo</h3>
-        <div class="sales-table-wrap"><table class="table sales-subtotals">
+        <div class="sales-table-wrap"><table class="table table-sm sales-subtotals">
           <thead><tr><th>Catálogo</th><th>Piezas</th><th>Total vendido</th><th>Costo</th><th>Ganancia</th></tr></thead>
           <tbody>${byCatalog.map((c) => `<tr>
             <td data-label="Catálogo">${h(String(c.name ?? c.id ?? ""))}</td>
@@ -528,7 +530,7 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
     : "";
 
   const table = list.length
-    ? `<div class="sales-table-wrap"><table class="table sales-table">
+    ? `<div class="sales-table-wrap"><table class="table table-sm sales-table">
         <thead><tr><th>Fecha y hora</th><th>Producto</th><th>Catálogo</th><th>Precio de lista</th><th>Precio de venta</th><th>Costo</th><th>Ganancia</th><th>Nota</th><th>Acción</th></tr></thead>
         <tbody>${list.map((s) => salesRowHTML(s, catalogs)).join("")}</tbody>
       </table></div>`
@@ -580,12 +582,13 @@ export function reservationRowHTML(r, { siteName = "", defaultCountryCode = APP.
     item.status !== "cerrado" ? actionBtn("sell", "Registrar venta") : "",
     actionBtn("delete", "Borrar", "btn btn-danger btn-sm"),
   ].join("");
-  return `<article class="reservation-row" data-reservation-id="${id}">
+  const statusBadgeClass = item.status === "nuevo" ? "badge-primary" : item.status === "contactado" ? "badge-info" : "badge-secondary";
+  return `<article class="reservation-row list-group-item" data-reservation-id="${id}">
     <div class="reservation-main">
       ${item.name ? `<strong class="reservation-name">${h(item.name)}</strong>` : ""}
       <a class="reservation-phone" href="tel:${telDigits}">${h(String(item.phone ?? ""))}</a>
       <time class="reservation-date">${h(fmtDateTime(item.createdAt))}</time>
-      <span class="reservation-status">${h(statusLabel(item.status))}</span>
+      <span class="badge ${statusBadgeClass} reservation-status">${h(statusLabel(item.status))}</span>
     </div>
     <div class="reservation-actions">${actions}</div>
   </article>`;
@@ -597,7 +600,7 @@ export function reservationsHTML(reservations, { siteName = "", defaultCountryCo
   const groups = groupByProduct(reservations);
   if (!groups.length) return `<p class="msg">No hay apartados para mostrar.</p>`;
   const opts = { siteName, defaultCountryCode };
-  return `<section class="reservations-list" aria-label="Apartados">${groups.map((g) => {
+  return `<section class="reservations-list list-group" aria-label="Apartados">${groups.map((g) => {
     const n = g.items.length;
     const interesados = n === 1 ? "1 interesado" : `${n} interesados`;
     return `<article class="reservation-group">
