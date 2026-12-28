@@ -90,6 +90,13 @@
 .navbar{background-color:var(--navy,#0b1730);color:var(--on-navy,#fff)}
 .navbar-brand{color:var(--on-navy,#fff)}
 .spinner-border{border-color:color-mix(in srgb,var(--blue,#2f6bff) 25%,transparent);border-right-color:var(--blue,#2f6bff);color:var(--blue,#2f6bff)}
+/* RF-36: componentes públicos sobre la maquetación propia (sin rejilla de Bootstrap). */
+.tile.card .card-body{padding:.35rem .2rem 0}
+.catalog-card.card .card-body{padding:0}
+.hero.jumbotron{padding:1.4rem 1.6rem}
+.breadcrumb{padding:0;margin:0 0 1rem;font-size:.92rem}
+.navbar-toggler{min-width:44px;min-height:44px}
+.social-link.btn{width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;padding:0}
 
 :focus-visible{outline:3px solid var(--blue,#2f6bff);outline-offset:2px}
 

@@ -30,12 +30,12 @@ const SORT_OPTIONS = [
 export function catalogNavHTML(catalogs, activeId = null) {
   const list = Array.isArray(catalogs) ? catalogs : [];
   const active = !activeId;
-  return `<nav class="catalog-nav" aria-label="Catálogos">
-    <a class="catalog-link${active ? " active" : ""}" href="#/" data-catalog-id=""${active ? ' aria-current="page"' : ""}>Todos</a>
+  return `<nav class="catalog-nav nav nav-pills" aria-label="Catálogos">
+    <a class="catalog-link nav-link${active ? " active" : ""}" href="#/" data-catalog-id=""${active ? ' aria-current="page"' : ""}>Todos</a>
     ${list.map((c) => {
       const current = activeId === c.id;
       // Icono del catálogo: nombre validado por iconHTML/normalizeIcon (fi-rr-*/fi-br-*).
-      return `<a class="catalog-link${current ? " active" : ""}" href="#/c/${encodeURIComponent(c.id)}" data-catalog-id="${h(c.id)}"${current ? ' aria-current="page"' : ""}>${iconHTML(c.icon)}${h(c.name)}</a>`;
+      return `<a class="catalog-link nav-link${current ? " active" : ""}" href="#/c/${encodeURIComponent(c.id)}" data-catalog-id="${h(c.id)}"${current ? ' aria-current="page"' : ""}>${iconHTML(c.icon)}${h(c.name)}</a>`;
     }).join("")}
   </nav>`;
 }
@@ -47,18 +47,16 @@ export function searchBarHTML(catalogs = [], filters = DEFAULT_FILTERS) {
   const count = activeFilterCount(f);
   const options = list.map((c) => `<option value="${h(c.id)}"${f.catalogId === c.id ? " selected" : ""}>${h(c.name)}</option>`).join("");
   return `<form class="filters-bar" id="filtersBar" role="search">
-    <div class="form-group filter-field">
-      <label for="filterCatalog">Tipo</label>
+    <div class="input-group filter-field filter-grow">
+      <label class="sr-only" for="filterCatalog">Tipo</label>
       <select class="custom-select" id="filterCatalog" name="catalogId">
         <option value=""${f.catalogId ? "" : " selected"}>Todos</option>${options}
       </select>
+      <label class="sr-only" for="filterQ">Buscar</label>
+      <input class="form-control" id="filterQ" name="q" type="search" value="${h(f.q)}" placeholder="Buscar producto" autocomplete="off" aria-label="Buscar producto">
+      <div class="input-group-append"><button class="btn btn-primary" type="submit">Buscar</button></div>
     </div>
-    <div class="form-group filter-field filter-grow">
-      <label for="filterQ">Buscar</label>
-      <input class="form-control" id="filterQ" name="q" type="search" value="${h(f.q)}" placeholder="Buscar producto" autocomplete="off">
-    </div>
-    <button class="btn btn-primary" type="submit">Buscar</button>
-    <button class="btn btn-outline-secondary" type="button" id="openFilters" aria-haspopup="dialog" aria-controls="filters">${iconHTML("fi-rr-settings-sliders")}Filtros${count ? ` <span class="badge badge-primary filter-count" aria-label="${count} filtros activos">${count}</span>` : ""}</button>
+    <button class="btn btn-outline-secondary" type="button" id="openFilters" aria-haspopup="dialog" aria-controls="filters">${iconHTML("fi-rr-settings-sliders")}Filtros${count ? ` <span class="badge badge-light filter-count" aria-label="${count} filtros activos">${count}</span>` : ""}</button>
   </form>`;
 }
 
@@ -88,22 +86,24 @@ export function filterDialogHTML(filters = DEFAULT_FILTERS) {
 }
 
 function emptyResultsHTML(message) {
-  return `<p class="msg">${h(message)}</p>
+  return `<p class="alert alert-info">${h(message)}</p>
     <p class="filters-empty"><button type="button" class="btn btn-outline-secondary" id="clearFiltersEmpty">Limpiar filtros</button></p>`;
 }
+
+const spinnerHTML = (label = "Cargando…") => `<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> <span class="sr-only">${h(label)}</span>`;
 
 /* Pie de la lista (RF-19): botón para pedir otra tanda, «Cargando…» o el final. */
 export function loadMoreHTML({ loading = false, done = false, hasItems = false, disabled = false } = {}) {
   const wrap = (content) => `<div class="load-more" aria-live="polite">${content}</div>`;
-  if (loading) return wrap('<p class="msg">Cargando…</p>');
+  if (loading) return wrap(`<button type="button" class="btn btn-outline-primary btn-block" id="loadMore" disabled>${spinnerHTML()}Cargando…</button>`);
   if (!hasItems) return "";
   if (done) return wrap('<p class="msg">No hay más productos</p>');
   // RF-33: mientras llega la lista nueva (instantánea pintada) el botón queda deshabilitado.
-  return wrap(`<button type="button" class="btn btn-outline-secondary" id="loadMore"${disabled ? " disabled" : ""}>Ver más productos</button>`);
+  return wrap(`<button type="button" class="btn btn-outline-primary btn-block" id="loadMore"${disabled ? " disabled" : ""}>Ver más productos</button>`);
 }
 
 /* Portada (RF-13, RF-14, RF-15, RF-19): tarjetas de catálogos con conteo + productos. */
-export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, counts, paging } = {}) {
+export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, counts, paging, siteText = "", heroText = "", siteName = "", site = null } = {}) {
   const list = Array.isArray(catalogs) ? catalogs : [];
   const all = Array.isArray(products) ? products : [];
   // counts desconocido: sin objeto se calcula de la lista cargada; con objeto,
@@ -116,19 +116,21 @@ export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, c
   const cards = list.map((c, i) => {
     const count = countFor(c);
     // Fondo pastel rotativo --p1…--p5; el icono sale del catálogo (validado).
-    return `<a class="catalog-card p${(i % 5) + 1}" href="#/c/${encodeURIComponent(c.id)}">
+    return `<a class="catalog-card card p${(i % 5) + 1}" href="#/c/${encodeURIComponent(c.id)}"><span class="card-body catalog-card-body">
       ${iconHTML(c.icon)}
-      <h3>${h(c.name)}</h3>
+      <h3 class="card-title">${h(c.name)}</h3>
       <p class="catalog-card-count" data-catalog-count="${h(c.id)}"${count === null ? " hidden" : ""}>${count === null ? "" : h(`${count} productos`)}</p>
-    </a>`;
+    </span></a>`;
   }).join("");
   const items = filterProducts(all, filters);
   const empty = needsFullLoad(filters) || all.length
     ? "Ningún producto coincide con los filtros."
     : "Aún no hay productos en el catálogo.";
-  return `<section class="hero" aria-labelledby="heroTitle">
-    <h1 id="heroTitle" class="hero-title">Encuentra lo que buscas</h1>
-    <p class="hero-sub">Explora nuestros catálogos y descubre productos para ti.</p>
+  const heroSiteText = [siteText, heroText, siteName, site?.footerText, site?.siteName].find((v) => typeof v === "string" && v.trim());
+  return `<section class="hero jumbotron" aria-labelledby="heroTitle">
+    <h1 id="heroTitle" class="hero-title display-4">Encuentra lo que buscas</h1>
+    <p class="hero-sub lead">Explora nuestros catálogos y descubre productos para ti.</p>
+    ${heroSiteText ? `<p class="hero-text">${h(heroSiteText)}</p>` : ""}
   </section>
   <section class="catalog-section" aria-labelledby="catalogsTitle">
     <h2 id="catalogsTitle">Catálogos</h2>
@@ -180,15 +182,16 @@ function productCardHTML(p, badgeHTML = "", footerHTML = "", { lazy = true } = {
   // RF-27: bajo pedido nunca muestra precio (ni uno numérico por error).
   const preorder = p.fulfillment === "preorder" || p.availability === "pedido";
   const tag = preorder
-    ? `<span class="badge badge-primary tag tag-preorder" data-availability="pedido">${h("Bajo pedido")}</span>`
+    ? `<span class="badge badge-info tag tag-preorder" data-availability="pedido">${h("Bajo pedido")}</span>`
+    : p.availability === "agotado" ? `<span class="badge badge-secondary tag">${h(availabilityLabel(p.availability))}</span>`
     : p.availability !== "disponible" ? `<span class="badge badge-dark tag">${h(availabilityLabel(p.availability))}</span>` : "";
   // RF-33: miniaturas con decoding="async" y, salvo las primeras de la lista o
   // las de «Más vistos», loading="lazy".
   const imgAttrs = lazy ? 'loading="lazy" decoding="async"' : 'decoding="async"';
   return `
-    <a class="tile" href="#/producto/${encodeURIComponent(p.id)}">
-      <div class="ph"><img src="${h(p.thumb)}" alt="${h(p.name)}" ${imgAttrs}>${tag}${badgeHTML}</div>
-      <h3>${h(p.name)}</h3><span class="price">${preorder ? h("Precio por cotizar") : money(p.price)}</span>${footerHTML}
+    <a class="tile card" href="#/producto/${encodeURIComponent(p.id)}">
+      <div class="ph"><img class="card-img-top" src="${h(p.thumb)}" alt="${h(p.name)}" ${imgAttrs}>${tag}${badgeHTML}</div>
+      <div class="card-body"><h3 class="card-title">${h(p.name)}</h3><span class="price"><strong>${preorder ? h("Precio por cotizar") : money(p.price)}</strong></span>${footerHTML}</div>
     </a>`;
 }
 
@@ -196,7 +199,7 @@ export function listHTML(products, q = "") {
   const t = q.trim().toLowerCase();
   const items = t ? products.filter((p) => (p.name ?? "").toLowerCase().includes(t)) : products;
   if (!items.length) {
-    return `<p class="msg">${products.length ? "Ningún producto coincide con tu búsqueda." : "Aún no hay productos en el catálogo."}</p>`;
+    return `<p class="alert alert-info">${products.length ? "Ningún producto coincide con tu búsqueda." : "Aún no hay productos en el catálogo."}</p>`;
   }
   // RF-33: las primeras 2 tarjetas pueden ir sin lazy (decoding=async en todas).
   return `<section class="grid">${items.map((p, i) => productCardHTML(p, "", "", { lazy: i >= 2 })).join("")}</section>`;
@@ -213,7 +216,7 @@ export function topViewedHTML(items, { showCounts = false } = {}) {
     const p = it.product;
     const rank = Number.isFinite(it.rank) && it.rank > 0 ? Math.floor(it.rank) : i + 1;
     const views = Number.isFinite(it.views) ? Math.floor(it.views) : 0;
-    const badge = `<span class="badge badge-primary top-rank top-viewed-rank" aria-label="Puesto ${h(String(rank))}">${h(String(rank))}</span>`;
+    const badge = `<span class="badge badge-warning badge-pill top-rank top-viewed-rank" aria-label="Puesto ${h(String(rank))}">${h(String(rank))}</span>`;
     const footer = showCounts === true
       ? `<span class="top-viewed-views top-viewed-count">${h(`${views} ${views === 1 ? "vista" : "vistas"}`)}</span>`
       : "";
@@ -237,14 +240,19 @@ export function detailHTML(p, { pageUrl = "", whatsapp = APP.whatsapp, catalog =
   const waLabel = preorder ? "Cotizar por WhatsApp" : p.availability === "disponible" ? "Preguntar por WhatsApp" : "Preguntar cuándo habrá";
   // RF-30: apartar desde el detalle, solo si el producto se puede apartar (RF-29).
   const reserveBtn = canReserve(p)
-    ? `<button type="button" class="btn btn-outline-primary reserve" id="reserveBtn" data-product-id="${h(p.id)}">${h(p.availability === "pedido" ? "Pedirlo" : "Apartar")}</button>`
+    ? `<button type="button" class="btn btn-primary reserve" id="reserveBtn" data-product-id="${h(p.id)}">${h(p.availability === "pedido" ? "Pedirlo" : "Apartar")}</button>`
     : "";
   const waBtn = wa ? `<a class="btn btn-success wa" href="${h(wa)}" target="_blank" rel="noopener">${iconHTML("fi-brands-whatsapp")}${waLabel}</a>` : "";
   const actions = waBtn || reserveBtn ? `<div class="detail-actions">${waBtn}${reserveBtn}</div>` : "";
   const backHref = catalog ? `#/c/${encodeURIComponent(catalog.id)}` : "#/";
   const backLabel = catalog ? `Volver a ${h(catalog.name)}` : "Volver al catálogo";
+  const catalogCrumb = catalog
+    ? `<li class="breadcrumb-item"><a href="${h(backHref)}">${h(catalog.name)}</a></li>`
+    : `<li class="breadcrumb-item"><a href="#/">Catálogo</a></li>`;
+  const breadcrumb = `<nav aria-label="Ruta de navegación"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#/">Inicio</a></li>${catalogCrumb}<li class="breadcrumb-item active" aria-current="page">${h(p.name)}</li></ol></nav>`;
   // Iconos: fi-rr-arrow-small-left (volver) y fi-brands-whatsapp (WhatsApp).
-  return `<a href="${h(backHref)}" class="adm">${iconHTML("fi-rr-arrow-small-left")}${backLabel}</a>
+  return `${breadcrumb}
+  <a href="${h(backHref)}" class="adm">${iconHTML("fi-rr-arrow-small-left")}${backLabel}</a>
   <article class="detail">
     <div>
       <div class="main-ph"><img id="mainPh" src="${h(photos[0])}" alt="${h(p.name)}"></div>
@@ -269,7 +277,7 @@ export function socialsHTML(socials) {
     const url = normalizeSocialUrl(raw);
     if (!url) return "";
     const net = detectNetwork(url);
-    return `<a class="social-link" href="${h(url)}" target="_blank" rel="noopener noreferrer" aria-label="${h(net.label)}">${iconHTML(net.icon)}</a>`;
+    return `<a class="social-link btn btn-outline-light rounded-circle" href="${h(url)}" target="_blank" rel="noopener noreferrer" aria-label="${h(net.label)}">${iconHTML(net.icon)}</a>`;
   }).join("");
 }
 
@@ -551,7 +559,7 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
  * actualiza por [data-reservations-badge]. Sin nuevos queda oculta. */
 export function newReservationsBadgeHTML(count = 0) {
   const n = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
-  return `<span class="badge badge-danger tab-badge" data-reservations-badge${n ? "" : " hidden"}>${h(String(n))}</span>`;
+  return `<span class="badge badge-danger badge-pill tab-badge" data-reservations-badge${n ? "" : " hidden"}>${h(String(n))}</span>`;
 }
 
 /* Una fila de apartado: nombre (si hay), teléfono tel:, fecha local, estado

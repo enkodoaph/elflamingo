@@ -182,7 +182,7 @@ test("listHTML producto vendido muestra etiqueta 'Vendido'", () => {
 
 test("listHTML la etiqueta aparece para cualquier estado distinto de 'disponible'", () => {
   const tag = (a) => listHTML([{ ...SOLD, availability: a }]);
-  assert.ok(tag("agotado").includes('<span class="badge badge-dark tag">Agotado</span>'), "agotado → Agotado");
+  assert.ok(tag("agotado").includes('<span class="badge badge-secondary tag">Agotado</span>'), "agotado → Agotado");
   assert.ok(tag("vendido").includes('<span class="badge badge-dark tag">Vendido</span>'), "vendido → Vendido");
   assert.ok(!tag("disponible").includes("badge-dark tag"), "disponible → sin etiqueta");
 });
@@ -321,9 +321,9 @@ test("catalogNavHTML muestra Todos y un enlace por catálogo con icono", () => {
 
 test("catalogNavHTML marca el catálogo activo con aria-current", () => {
   const html = catalogNavHTML(CATALOGS, "perfumes");
-  assert.match(html, /class="catalog-link active" href="#\/c\/perfumes"[^>]*aria-current="page"/);
-  assert.ok(!/class="catalog-link active" href="#\/c\/juguetes"/.test(html));
-  assert.ok(!/class="catalog-link active" href="#\/"[^>]*aria-current/.test(html), "Todos no está activo");
+  assert.match(html, /class="catalog-link nav-link active" href="#\/c\/perfumes"[^>]*aria-current="page"/);
+  assert.ok(!/class="catalog-link nav-link active" href="#\/c\/juguetes"/.test(html));
+  assert.ok(!/class="catalog-link nav-link active" href="#\/"[^>]*aria-current/.test(html), "Todos no está activo");
 });
 
 test("catalogNavHTML normaliza iconos inválidos y escapa nombres", () => {
@@ -388,11 +388,13 @@ test("loadMoreHTML con productos y sin terminar muestra el botón Ver más produ
   assert.ok(!html.includes("No hay más productos"), "todavía hay más");
 });
 
-test("loadMoreHTML mientras carga muestra Cargando… sin botón", () => {
+test("loadMoreHTML mientras carga muestra Cargando… con el botón deshabilitado y spinner dentro (RF-36)", () => {
   const html = loadMoreHTML({ loading: true, hasItems: true });
   assert.ok(html.includes('aria-live="polite"'), "contenedor aria-live");
   assert.ok(html.includes("Cargando…"), "texto Cargando…");
-  assert.ok(!html.includes('id="loadMore"'), "sin botón");
+  assert.ok(html.includes('id="loadMore"'), "el botón se conserva mientras carga");
+  assert.ok(html.includes("disabled"), "botón deshabilitado mientras carga");
+  assert.ok(html.includes("spinner-border spinner-border-sm"), "spinner dentro del botón");
 });
 
 test("loadMoreHTML sin más productos muestra No hay más productos", () => {
@@ -491,7 +493,7 @@ test("searchBarHTML muestra el contador de filtros activos sin contar el texto",
     sort: "price-asc",
     hideSold: true,
   });
-  assert.match(html, /class="badge badge-primary filter-count"[^>]*>4<\/span>/, "catálogo + mínimo + orden + ocultar = 4");
+  assert.match(html, /class="badge badge-light filter-count"[^>]*>4<\/span>/, "catálogo + mínimo + orden + ocultar = 4");
 });
 
 test("searchBarHTML escapa el texto de búsqueda y los nombres", () => {
@@ -1058,4 +1060,85 @@ test("RF-33 topViewedHTML: las miniaturas llevan decoding=async (lazy opcional e
   const imgs = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
   assert.equal(imgs.length, 3);
   for (const img of imgs) assert.ok(img.includes('decoding="async"'), `decoding async en ${img}`);
+});
+
+/* ---------- RF-36: interfaz pública con componentes Bootstrap ---------- */
+
+test("RF-36 detailHTML: breadcrumb Inicio, catálogo y producto con aria-current", () => {
+  const html = detailHTML(WA_PRODUCT, { whatsapp: WA_NUMBER, catalog: CATALOGS[1] });
+  assert.ok(html.includes('class="breadcrumb"'), "breadcrumb");
+  assert.ok(html.includes('<a href="#/">Inicio</a>') || html.includes('href="#/"'), "Inicio a la portada");
+  assert.ok(html.includes('href="#/c/perfumes"'), "catálogo en el breadcrumb");
+  assert.ok(html.includes("Perfumes"), "nombre del catálogo");
+  assert.match(html, /breadcrumb-item active[^>]*aria-current="page"[^>]*>Osito</, "producto activo con aria-current");
+});
+
+test("RF-36 detailHTML: WhatsApp con btn-success y Apartar/Pedirlo con btn-primary", () => {
+  const html = detailHTML(WA_PRODUCT, { whatsapp: WA_NUMBER });
+  assert.ok(html.includes("btn btn-success"), "WhatsApp btn-success");
+  assert.ok(html.includes("btn btn-primary reserve"), "Apartar btn-primary");
+  const pedido = detailHTML(PRE, { whatsapp: WA_NUMBER });
+  assert.ok(pedido.includes("btn btn-primary reserve"), "Pedirlo btn-primary");
+});
+
+test("RF-36 badges de estado: Agotado badge-secondary, Vendido badge-dark, Bajo pedido badge-info", () => {
+  assert.ok(listHTML([{ ...SOLD, availability: "agotado" }]).includes("badge badge-secondary"), "Agotado badge-secondary");
+  assert.ok(listHTML([SOLD]).includes("badge badge-dark"), "Vendido badge-dark");
+  assert.ok(listHTML([PRE]).includes("badge badge-info"), "Bajo pedido badge-info");
+  assert.ok(listHTML([PRE]).includes(">Bajo pedido</span>"), "texto Bajo pedido");
+});
+
+test("RF-36 alert de estado vacío en listHTML y en la página de catálogo", () => {
+  const html = listHTML([]);
+  assert.ok(html.includes("alert alert-info"), "vacío como alert-info");
+  assert.ok(html.includes("Aún no hay productos en el catálogo."), "texto de vacío conservado");
+  const pagina = catalogPageHTML(CATALOGS[0], []);
+  assert.ok(pagina.includes("alert alert-info"), "vacío de catálogo como alert-info");
+  assert.ok(pagina.includes("Aún no hay productos en este catálogo."), "texto de vacío de catálogo");
+});
+
+test("RF-36 botón Ver más productos con btn-block y spinner dentro mientras carga", () => {
+  const normal = loadMoreHTML({ hasItems: true });
+  assert.ok(normal.includes("btn btn-outline-primary btn-block"), "btn-block");
+  assert.ok(normal.includes('id="loadMore"'), "id conservado");
+  const cargando = loadMoreHTML({ loading: true, hasItems: true });
+  assert.ok(cargando.includes("btn btn-outline-primary btn-block"), "btn-block al cargar");
+  assert.ok(cargando.includes("spinner-border spinner-border-sm"), "spinner dentro");
+  assert.ok(cargando.includes("disabled"), "deshabilitado al cargar");
+  assert.ok(cargando.includes("sr-only"), "texto accesible sr-only");
+});
+
+test("RF-36 portada: jumbotron, nav-pills y tarjetas de catálogo como card con fondos pastel", () => {
+  const html = homeHTML(CATALOGS, CATALOG_PRODUCTS, { siteText: "Texto del sitio" });
+  assert.ok(html.includes("jumbotron"), "jumbotron");
+  assert.ok(html.includes("Texto del sitio"), "texto del sitio si existe");
+  assert.ok(html.includes("card catalog-card p1") || html.includes("catalog-card card p1") || (html.includes("card") && html.includes("p1")), "tarjeta de catálogo como card conservando p1");
+  const nav = catalogNavHTML(CATALOGS, null);
+  assert.ok(nav.includes("nav nav-pills") || (nav.includes("nav-pills") && nav.includes("nav-link")), "nav-pills con nav-link");
+});
+
+test("RF-36 buscador: input-group con custom-select, btn-primary y Filtros badge-light", () => {
+  const conFiltros = searchBarHTML(CATALOGS, { ...DEFAULT_FILTERS, catalogId: "perfumes" });
+  assert.ok(conFiltros.includes("input-group"), "input-group");
+  assert.ok(conFiltros.includes("custom-select"), "custom-select");
+  assert.ok(conFiltros.includes("btn btn-primary"), "btn-primary buscar");
+  assert.ok(conFiltros.includes("btn btn-outline-secondary"), "Filtros btn-outline-secondary");
+  assert.ok(conFiltros.includes("badge badge-light"), "contador badge-light");
+});
+
+test("RF-36 tarjetas de producto como card y puesto de Más vistos como badge-warning badge-pill", () => {
+  const html = listHTML(CATALOG_PRODUCTS);
+  assert.ok(html.includes("card tile") || html.includes("tile card"), "tarjeta como card");
+  assert.ok(html.includes("card-img-top"), "miniatura card-img-top");
+  assert.ok(html.includes("card-body"), "card-body");
+  assert.ok(html.includes("card-title"), "nombre card-title");
+  const top = topViewedHTML(topItems());
+  assert.ok(top.includes("badge badge-warning badge-pill") || (top.includes("badge-warning") && top.includes("badge-pill")), "puesto badge-warning badge-pill");
+});
+
+test("RF-36 pie y Panel: redes circulares y insignia badge-danger badge-pill", () => {
+  const html = socialsHTML(["https://www.instagram.com/mitienda"]);
+  assert.ok(html.includes("btn btn-outline-light rounded-circle"), "redes circulares");
+  assert.ok(html.includes('aria-label="Instagram"'), "aria-label conservado");
+  assert.ok(newReservationsBadgeHTML(3).includes("badge badge-danger badge-pill") || (newReservationsBadgeHTML(3).includes("badge-danger") && newReservationsBadgeHTML(3).includes("badge-pill")), "insignia Panel badge-pill");
 });
