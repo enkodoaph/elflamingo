@@ -4,20 +4,20 @@
 import { normalizeAlert } from "./alert-model.js";
 
 const ALERT_TEMPLATE = `<dialog id="alertDialog" class="alert-dialog" role="alertdialog" aria-labelledby="alertTitle" aria-describedby="alertBody">
-  <div class="alert-box">
-    <div class="alert-header">
+  <div class="modal-content alert-box">
+    <div class="modal-header alert-header">
       <span class="alert-icon" aria-hidden="true"><i class="fi fi-rr-info" aria-hidden="true"></i></span>
-      <h2 class="alert-title" id="alertTitle"></h2>
-      <button type="button" class="btn ghost alert-close" aria-label="Cerrar">×</button>
+      <h2 class="modal-title alert-title" id="alertTitle"></h2>
+      <button type="button" class="close alert-close" aria-label="Cerrar"><span aria-hidden="true">×</span></button>
     </div>
-    <div class="alert-body" id="alertBody">
+    <div class="modal-body alert-body" id="alertBody">
       <p class="alert-message"></p>
       <div class="alert-fields"></div>
       <ul class="alert-items"></ul>
     </div>
-    <div class="alert-footer">
-      <button type="button" class="btn ghost alert-cancel">Cancelar</button>
-      <button type="button" class="btn alert-confirm">Aceptar</button>
+    <div class="modal-footer alert-footer">
+      <button type="button" class="btn btn-outline-secondary alert-cancel">Cancelar</button>
+      <button type="button" class="btn btn-primary alert-confirm">Aceptar</button>
     </div>
   </div>
 </dialog>`;
@@ -105,10 +105,11 @@ function render(a) {
   refs.fieldInputs = [];
   refs.fields.replaceChildren(...a.fields.map((field) => {
     const wrap = document.createElement("div");
-    wrap.className = "alert-field";
+    wrap.className = "form-group alert-field";
     const label = document.createElement("label");
     label.textContent = field.label;
     const input = document.createElement("input");
+    input.className = "form-control";
     input.type = "text";
     input.dataset.field = field.id;
     input.setAttribute("aria-label", field.label);
@@ -126,7 +127,10 @@ function render(a) {
   refs.cancel.textContent = a.cancelText ?? "Cancelar";
   refs.cancel.hidden = !a.cancelText;
   refs.confirm.textContent = a.confirmText;
-  refs.confirm.classList.toggle("danger", a.type === "danger" && Boolean(a.cancelText));
+  const dangerConfirm = a.type === "danger" && Boolean(a.cancelText);
+  refs.confirm.classList.toggle("danger", dangerConfirm);
+  refs.confirm.classList.toggle("btn-danger", dangerConfirm);
+  refs.confirm.classList.toggle("btn-primary", !dangerConfirm);
 }
 
 /* Respaldo para navegadores sin showModal (RF-24). */

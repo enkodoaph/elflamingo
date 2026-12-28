@@ -1,0 +1,127 @@
+/* RF-35: puente Bootstrap 4.6.2 <-> tema del sitio (claro/oscuro, --blue configurable).
+ * Se carga después de Bootstrap y de styles.css: redefine los componentes con las
+ * variables del tema. Si el CDN de Bootstrap falla, este archivo no hace daño:
+ * las clases propias de styles.css conservan la maquetación. Ver ADR 0018. */
+
+.btn{padding:.72rem 1.25rem;border-radius:12px;font-weight:600}
+.btn-sm{padding:.45rem .75rem;font-size:.82rem}
+.btn-primary{background-color:var(--blue,#2f6bff);border-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.btn-primary:hover,.btn-primary:focus{background-color:color-mix(in srgb,var(--blue,#2f6bff) 82%,#000);border-color:color-mix(in srgb,var(--blue,#2f6bff) 82%,#000);color:var(--on-blue,#fff)}
+.btn-outline-primary{background-color:transparent;border-color:var(--blue,#2f6bff);color:var(--blue,#2f6bff)}
+.btn-outline-primary:hover,.btn-outline-primary:focus{background-color:var(--blue,#2f6bff);border-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.btn-secondary{background-color:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-secondary:hover,.btn-secondary:focus{background-color:var(--field);border-color:var(--blue,#2f6bff);color:var(--blue,#2f6bff)}
+.btn-outline-secondary{background-color:transparent;border-color:var(--line);color:var(--ink)}
+.btn-outline-secondary:hover,.btn-outline-secondary:focus{background-color:transparent;border-color:var(--blue,#2f6bff);color:var(--blue,#2f6bff)}
+.btn-danger{background-color:var(--bad);border-color:var(--bad);color:#fff}
+.btn-danger:hover,.btn-danger:focus{background-color:color-mix(in srgb,var(--bad) 85%,#000);border-color:color-mix(in srgb,var(--bad) 85%,#000);color:#fff}
+.btn-success{background-color:var(--ok);border-color:var(--ok);color:#fff}
+.btn-success:hover,.btn-success:focus{background-color:color-mix(in srgb,var(--ok) 85%,#000);border-color:color-mix(in srgb,var(--ok) 85%,#000);color:#fff}
+.btn-light{background-color:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-light:hover,.btn-light:focus{background-color:var(--field);border-color:var(--blue,#2f6bff);color:var(--ink)}
+.btn-link{background-color:transparent;border-color:transparent;color:var(--blue,#2f6bff)}
+.btn-link:hover,.btn-link:focus{color:color-mix(in srgb,var(--blue,#2f6bff) 82%,#000)}
+.btn:focus,.btn.focus{box-shadow:0 0 0 .2rem color-mix(in srgb,var(--blue,#2f6bff) 35%,transparent)}
+.btn:disabled{opacity:.6}
+
+.form-control{width:100%;padding:.65rem .85rem;border:1.5px solid var(--line);border-radius:12px;background-color:var(--bg);color:var(--ink);font:inherit}
+.form-control:focus{border-color:var(--blue,#2f6bff);color:var(--ink);background-color:var(--bg);box-shadow:0 0 0 .2rem color-mix(in srgb,var(--blue,#2f6bff) 25%,transparent)}
+.form-control:disabled,.form-control[readonly]{background-color:var(--surface);color:var(--mute)}
+.custom-select{width:100%;padding:.65rem 2rem .65rem .85rem;border:1.5px solid var(--line);border-radius:12px;background-color:var(--bg);color:var(--ink);font:inherit;background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3e%3cpath fill='%23343a40' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right .85rem center;background-size:8px 10px}
+.custom-select:focus{border-color:var(--blue,#2f6bff);color:var(--ink);box-shadow:0 0 0 .2rem color-mix(in srgb,var(--blue,#2f6bff) 25%,transparent)}
+.custom-control{padding-left:1.75rem;min-height:44px}
+.custom-control-label{color:var(--ink);font-weight:600}
+.custom-control-label::before{background-color:var(--bg);border:1.5px solid var(--line)}
+.custom-control-input:focus~.custom-control-label::before{box-shadow:0 0 0 .2rem color-mix(in srgb,var(--blue,#2f6bff) 25%,transparent);border-color:var(--blue,#2f6bff)}
+.custom-control-input:checked~.custom-control-label::before{background-color:var(--blue,#2f6bff);border-color:var(--blue,#2f6bff)}
+.custom-control-input:disabled~.custom-control-label{color:var(--mute)}
+.custom-switch .custom-control-label::before{background-color:var(--field);border-color:var(--line)}
+.custom-switch .custom-control-input:checked~.custom-control-label::before{background-color:var(--blue,#2f6bff);border-color:var(--blue,#2f6bff)}
+.custom-switch .custom-control-label::after{background-color:var(--mute)}
+.custom-switch .custom-control-input:checked~.custom-control-label::after{background-color:var(--on-blue,#fff)}
+.input-group-text{background-color:var(--surface);border-color:var(--line);color:var(--ink)}
+.form-group{margin-bottom:1rem}
+
+.card{background-color:var(--card);border-color:var(--line);color:var(--ink);border-radius:20px}
+.list-group-item{background-color:var(--card);border-color:var(--line);color:var(--ink)}
+.table{color:var(--ink);font-variant-numeric:tabular-nums}
+.table th,.table td{border-top-color:var(--line)}
+.table thead th{border-bottom-color:var(--line);color:var(--mute)}
+.badge-primary{background-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.badge-secondary{background-color:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.badge-success{background-color:var(--ok);color:#fff}
+.badge-danger{background-color:var(--bad);color:#fff}
+.badge-warning{background-color:var(--warn);color:#0b1020}
+.badge-info{background-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.badge-dark{background-color:var(--navy,#0b1730);color:var(--on-navy,#fff)}
+.badge-light{background-color:var(--surface);border:1px solid var(--line);color:var(--ink)}
+
+.alert-success{background-color:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:var(--ok);color:var(--ink)}
+.alert-info{background-color:color-mix(in srgb,var(--blue,#2f6bff) 12%,var(--card));border-color:var(--blue,#2f6bff);color:var(--ink)}
+.alert-warning{background-color:color-mix(in srgb,var(--warn) 16%,var(--card));border-color:var(--warn);color:var(--ink)}
+.alert-danger{background-color:color-mix(in srgb,var(--bad) 12%,var(--card));border-color:var(--bad);color:var(--ink)}
+
+.progress{background-color:var(--field);border:1px solid var(--line)}
+.progress-bar{background-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.nav-pills .nav-link{color:var(--ink)}
+.nav-pills .nav-link.active,.nav-pills .show>.nav-link{background-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.nav-tabs{border-bottom-color:var(--line)}
+.nav-tabs .nav-link{color:var(--mute);border-color:transparent}
+.nav-tabs .nav-link.active{background-color:var(--card);border-color:var(--line) var(--line) var(--card);color:var(--ink)}
+.page-link{color:var(--blue,#2f6bff);background-color:var(--card);border-color:var(--line)}
+.page-link:hover{color:var(--blue,#2f6bff);background-color:var(--surface);border-color:var(--line)}
+.page-item.active .page-link{background-color:var(--blue,#2f6bff);border-color:var(--blue,#2f6bff);color:var(--on-blue,#fff)}
+.breadcrumb{background-color:transparent}
+.breadcrumb-item{color:var(--mute)}
+.breadcrumb-item.active{color:var(--ink)}
+
+.modal-content{background-color:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg)}
+.modal-header{border-bottom-color:var(--line);padding:1.1rem 1.25rem .4rem}
+.modal-body{padding:.4rem 1.25rem 1rem}
+.modal-footer{border-top-color:var(--line);padding:.75rem 1.25rem 1.25rem}
+.close{color:var(--mute);opacity:1;text-shadow:none;font-size:1.5rem;line-height:1}
+.close:hover,.close:focus{color:var(--ink);opacity:1}
+.dropdown-menu{background-color:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-lg)}
+.dropdown-item{color:var(--ink)}
+.dropdown-item:hover,.dropdown-item:focus{background-color:var(--surface);color:var(--blue,#2f6bff)}
+.toast{background-color:var(--navy,#0b1730);color:var(--on-navy,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);opacity:0}
+.toast.show{opacity:1}
+.jumbotron{background-color:var(--surface);color:var(--ink);border-radius:20px}
+.navbar{background-color:var(--navy,#0b1730);color:var(--on-navy,#fff)}
+.navbar-brand{color:var(--on-navy,#fff)}
+.spinner-border{border-color:color-mix(in srgb,var(--blue,#2f6bff) 25%,transparent);border-right-color:var(--blue,#2f6bff);color:var(--blue,#2f6bff)}
+
+:focus-visible{outline:3px solid var(--blue,#2f6bff);outline-offset:2px}
+
+@supports not (color: color-mix(in srgb, red, blue)){
+  .alert-success{background-color:var(--surface)}
+  .alert-info{background-color:var(--surface)}
+  .alert-warning{background-color:var(--surface)}
+  .alert-danger{background-color:var(--surface)}
+  .btn:focus,.btn.focus,.form-control:focus,.custom-select:focus{box-shadow:none}
+}
+
+/* Oscuro (sistema): mismo bloque que el de tema forzado, idéntico. */
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ef-bs-card:var(--card);
+    color-scheme:dark;
+  }
+  :root:not([data-theme="light"]) .custom-select{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3e%3cpath fill='%23e8ecf7' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e")}
+  :root:not([data-theme="light"]) .badge-danger,:root:not([data-theme="light"]) .badge-success,:root:not([data-theme="light"]) .btn-danger,:root:not([data-theme="light"]) .btn-success{color:#0b1020}
+  :root:not([data-theme="light"]) .close{color:var(--ink)}
+  :root:not([data-theme="light"]) .modal-content,:root:not([data-theme="light"]) .dropdown-menu{background-color:var(--ef-bs-card)}
+}
+
+:root[data-theme="dark"]{
+  --ef-bs-card:var(--card);
+  color-scheme:dark;
+}
+:root[data-theme="dark"] .custom-select{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3e%3cpath fill='%23e8ecf7' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e")}
+:root[data-theme="dark"] .badge-danger,:root[data-theme="dark"] .badge-success,:root[data-theme="dark"] .btn-danger,:root[data-theme="dark"] .btn-success{color:#0b1020}
+:root[data-theme="dark"] .close{color:var(--ink)}
+:root[data-theme="dark"] .modal-content,:root[data-theme="dark"] .dropdown-menu{background-color:var(--ef-bs-card)}
+
+@media(prefers-reduced-motion:reduce){
+  .fade,.collapsing,.modal.fade .modal-dialog,.toast,.spinner-border{transition:none!important;animation:none!important}
+}

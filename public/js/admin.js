@@ -69,9 +69,9 @@ const MOBILE_MORE_TABS = ["catalogos", "ventas", "sitio"];
 
 function loginHTML() {
   return `<form class="box login-box" id="login"><h2>Entrar al panel</h2>
-    <label for="em">Correo</label><input id="em" type="email" required autocomplete="username">
-    <label for="pw">Contraseña</label><input id="pw" type="password" required autocomplete="current-password">
-    <p class="err" id="lerr"></p><button class="btn">Entrar</button></form>`;
+    <div class="form-group"><label for="em">Correo</label><input class="form-control" id="em" type="email" required autocomplete="username"></div>
+    <div class="form-group"><label for="pw">Contraseña</label><input class="form-control" id="pw" type="password" required autocomplete="current-password"></div>
+    <p class="err" id="lerr"></p><button class="btn btn-primary">Entrar</button></form>`;
 }
 
 function panel(tab, activeTab, content) {
@@ -191,7 +191,7 @@ function renderSiteSocials() {
       return `<div class="social-row">
         <span class="social-row-icon">${iconHTML(net.icon)}</span>
         <span class="social-row-text"><strong>${h(net.label)}</strong><small>${h(url)}</small></span>
-        <button type="button" class="btn ghost" data-remove-social="${i}" aria-label="Quitar ${h(net.label)}">Quitar</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-remove-social="${i}" aria-label="Quitar ${h(net.label)}">Quitar</button>
       </div>`;
     }).join("")
     : '<p class="hint">Aún no hay redes sociales.</p>';
@@ -451,7 +451,7 @@ function setPhotosProcessing(busy) {
 function drawSlots() {
   document.getElementById("slots").innerHTML = photos.map((s, i) => `<div class="slot">
       <div class="slot-media"><img src="${h(s)}" alt=""><button type="button" class="slot-remove" data-rm="${i}" aria-label="Quitar foto">×</button></div>
-      <button type="button" class="btn ghost slot-cover" data-cover="${i}"${i === 0 ? " disabled" : ""}>Hacer portada</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm slot-cover" data-cover="${i}"${i === 0 ? " disabled" : ""}>Hacer portada</button>
     </div>`).join("");
   document.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
     photos.splice(+b.dataset.rm, 1);
@@ -544,10 +544,10 @@ function productRowHTML(p, catalogs, priv, newCounts = {}) {
   const { stock, sold } = resolveStock(p, priv?.[p.id]);
   // RF-27: bajo pedido sin precio ni existencias; la venta siempre está habilitada.
   const preorder = fulfillmentOf(p) === "preorder";
-  const viewBtn = `<a class="btn ghost" href="#/producto/${encodeURIComponent(p.id)}">Ver</a>`;
-  const editBtn = `<button type="button" class="btn ghost" data-edit="${h(p.id)}">${iconHTML("fi-rr-edit")}Editar</button>`;
-  const sellBtn = `<button type="button" class="btn ghost" data-sell="${h(p.id)}"${!preorder && stock === 0 ? " disabled" : ""}>${iconHTML("fi-rr-shopping-cart")}Registrar venta</button>`;
-  const delBtn = `<button type="button" class="btn danger" data-del="${h(p.id)}">${iconHTML("fi-rr-trash")}Borrar</button>`;
+  const viewBtn = `<a class="btn btn-outline-secondary btn-sm" href="#/producto/${encodeURIComponent(p.id)}">Ver</a>`;
+  const editBtn = `<button type="button" class="btn btn-outline-secondary btn-sm" data-edit="${h(p.id)}">${iconHTML("fi-rr-edit")}Editar</button>`;
+  const sellBtn = `<button type="button" class="btn btn-outline-secondary btn-sm" data-sell="${h(p.id)}"${!preorder && stock === 0 ? " disabled" : ""}>${iconHTML("fi-rr-shopping-cart")}Registrar venta</button>`;
+  const delBtn = `<button type="button" class="btn btn-danger btn-sm" data-del="${h(p.id)}">${iconHTML("fi-rr-trash")}Borrar</button>`;
   // RF-31: etiqueta de apartados nuevos del producto.
   const newCount = Number.isFinite(newCounts?.[p.id]) && newCounts[p.id] > 0 ? Math.floor(newCounts[p.id]) : 0;
   const reserveTag = newCount > 0 ? ` · ${h(`${newCount} apartado(s)`)}` : "";
@@ -556,7 +556,7 @@ function productRowHTML(p, catalogs, priv, newCounts = {}) {
     : `${formatPrice(p.price, APP)} · ${h(catalogName)} · Existencias: ${h(String(stock))} · Vendidas: ${h(String(sold))}${reserveTag}`;
   return `<div class="arow"><img src="${h(p.thumb)}" alt=""><div class="n"><strong>${h(p.name)}</strong><br><small>${detail}</small></div>
       <div class="arow-desktop">${viewBtn}${editBtn}${sellBtn}${delBtn}</div>
-      <div class="arow-mobile">${sellBtn}<details class="row-menu"><summary class="btn ghost row-menu-toggle" aria-label="Más acciones">⋯</summary><div class="row-menu-list">${viewBtn}${editBtn}${delBtn}</div></details></div></div>`;
+      <div class="arow-mobile">${sellBtn}<details class="row-menu"><summary class="btn btn-outline-secondary btn-sm row-menu-toggle" aria-label="Más acciones">⋯</summary><div class="row-menu-list">${viewBtn}${editBtn}${delBtn}</div></details></div></div>`;
 }
 
 function renderInventory(list, catalogs, priv, newCounts = {}) {
@@ -1168,44 +1168,44 @@ export async function showAdmin(ctx) {
     </section>`;
   const contactCard = `<section class="contact-card" id="contactCard" aria-label="Contacto de WhatsApp">
       <h3>Contacto de WhatsApp</h3>
-      <label for="waNumber">Número de WhatsApp</label>
-      <input type="tel" id="waNumber" inputmode="tel" enterkeyhint="next" autocomplete="off" value="${h(currentWa)}" placeholder="código de país + número, sin + ni espacios. Ej. 52XXXXXXXXXX">
+      <div class="form-group"><label for="waNumber">Número de WhatsApp</label>
+      <input class="form-control" type="tel" id="waNumber" inputmode="tel" enterkeyhint="next" autocomplete="off" value="${h(currentWa)}" placeholder="código de país + número, sin + ni espacios. Ej. 52XXXXXXXXXX"></div>
       <p class="err" id="waErr" role="alert"></p>
-      <p class="contact-actions"><button type="button" class="btn" id="waSave">Guardar</button></p>
+      <p class="contact-actions"><button type="button" class="btn btn-primary" id="waSave">Guardar</button></p>
     </section>`;
   const eyeSupported = typeof window !== "undefined" && typeof window.EyeDropper === "function";
   const eyeHidden = eyeSupported ? "" : " hidden";
   const siteCard = `<section class="site-settings-card" id="siteCard" aria-label="Apariencia y pie de página">
       <h3>Apariencia y pie de página</h3>
-      <label for="siteName">Nombre del sitio</label>
-      <input id="siteName" type="text" maxlength="60" autocomplete="off">
-      <label for="siteFooterText">Texto del pie de página</label>
-      <input id="siteFooterText" type="text" maxlength="120" autocomplete="off">
+      <div class="form-group"><label for="siteName">Nombre del sitio</label>
+      <input class="form-control" id="siteName" type="text" maxlength="60" autocomplete="off"></div>
+      <div class="form-group"><label for="siteFooterText">Texto del pie de página</label>
+      <input class="form-control" id="siteFooterText" type="text" maxlength="120" autocomplete="off"></div>
       <div class="color-grid">
-        <div class="color-field">
+        <div class="form-group color-field">
           <label for="siteMainColor">Principal</label>
           <div class="color-row">
             <input type="color" id="siteMainColor" aria-label="Color principal">
-            <input type="text" id="siteMainHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Principal en hexadecimal">
-            <button type="button" class="btn ghost color-eye" id="siteMainEye"${eyeHidden}>Cuentagotas</button>
+            <input class="form-control" type="text" id="siteMainHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Principal en hexadecimal">
+            <button type="button" class="btn btn-outline-secondary btn-sm color-eye" id="siteMainEye"${eyeHidden}>Cuentagotas</button>
           </div>
           <p class="err" id="siteMainHexErr" role="alert"></p>
         </div>
-        <div class="color-field">
+        <div class="form-group color-field">
           <label for="siteHeaderColor">Encabezado</label>
           <div class="color-row">
             <input type="color" id="siteHeaderColor" aria-label="Color del encabezado">
-            <input type="text" id="siteHeaderHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Encabezado en hexadecimal">
-            <button type="button" class="btn ghost color-eye" id="siteHeaderEye"${eyeHidden}>Cuentagotas</button>
+            <input class="form-control" type="text" id="siteHeaderHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Encabezado en hexadecimal">
+            <button type="button" class="btn btn-outline-secondary btn-sm color-eye" id="siteHeaderEye"${eyeHidden}>Cuentagotas</button>
           </div>
           <p class="err" id="siteHeaderHexErr" role="alert"></p>
         </div>
-        <div class="color-field">
+        <div class="form-group color-field">
           <label for="siteFooterColor">Pie</label>
           <div class="color-row">
             <input type="color" id="siteFooterColor" aria-label="Color del pie">
-            <input type="text" id="siteFooterHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Pie en hexadecimal">
-            <button type="button" class="btn ghost color-eye" id="siteFooterEye"${eyeHidden}>Cuentagotas</button>
+            <input class="form-control" type="text" id="siteFooterHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Pie en hexadecimal">
+            <button type="button" class="btn btn-outline-secondary btn-sm color-eye" id="siteFooterEye"${eyeHidden}>Cuentagotas</button>
           </div>
           <p class="err" id="siteFooterHexErr" role="alert"></p>
         </div>
@@ -1223,29 +1223,29 @@ export async function showAdmin(ctx) {
       </div>
       <div class="socials-admin">
         <h4>Redes sociales</h4>
-        <label for="socialUrl">Enlace de red social</label>
+        <div class="form-group"><label for="socialUrl">Enlace de red social</label></div>
         <div class="social-add-row">
-          <input id="socialUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://instagram.com/tienda">
-          <button type="button" class="btn" id="socialAdd">Agregar</button>
+          <input class="form-control" id="socialUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://instagram.com/tienda">
+          <button type="button" class="btn btn-primary" id="socialAdd">Agregar</button>
         </div>
         <p class="err" id="socialErr" role="alert"></p>
         <div id="socialList" class="social-list"></div>
       </div>
       <div class="top-viewed-settings">
         <h4>Más vistos</h4>
-        <label class="check" for="siteShowTopViewed"><input type="checkbox" id="siteShowTopViewed"> Mostrar la sección Más vistos en el inicio</label>
-        <label class="check" for="siteShowViewCounts"><input type="checkbox" id="siteShowViewCounts"> Mostrar el número de vistas</label>
+        <div class="form-group custom-control custom-switch check"><input type="checkbox" class="custom-control-input" id="siteShowTopViewed"><label class="custom-control-label" for="siteShowTopViewed">Mostrar la sección Más vistos en el inicio</label></div>
+        <div class="form-group custom-control custom-switch check"><input type="checkbox" class="custom-control-input" id="siteShowViewCounts"><label class="custom-control-label" for="siteShowViewCounts">Mostrar el número de vistas</label></div>
       </div>
       <p class="err" id="siteErr" role="alert"></p>
       <p class="site-settings-actions">
-        <button type="button" class="btn" id="siteSave">Guardar cambios</button>
-        <button type="button" class="btn ghost" id="siteReset">Restablecer valores</button>
+        <button type="button" class="btn btn-primary" id="siteSave">Guardar cambios</button>
+        <button type="button" class="btn btn-outline-secondary" id="siteReset">Restablecer valores</button>
       </p>
     </section>`;
   // RF-13: botones para crear un producto directamente en un catálogo (icono fi-rr-plus)
   const createButtons = `<section class="catalog-create-row" aria-label="Crear producto en un catálogo">
       <h3>Crear producto en</h3>
-      <div class="catalog-create-buttons">${catalogs.map((c) => `<button type="button" class="btn ghost" data-create-in="${h(c.id)}">${iconHTML("fi-rr-plus")}Crear en ${h(c.name)}</button>`).join("")}</div>
+      <div class="catalog-create-buttons">${catalogs.map((c) => `<button type="button" class="btn btn-outline-secondary" data-create-in="${h(c.id)}">${iconHTML("fi-rr-plus")}Crear en ${h(c.name)}</button>`).join("")}</div>
     </section>`;
   const catalogOptions = catalogs.map((c) => `<option value="${h(c.id)}">${h(c.name)}</option>`).join("");
   const inventoryCatalogOptions = `<option value="">Todos</option>${catalogs.map((c) => `<option value="${h(c.id)}">${h(c.name)}</option>`).join("")}`;
@@ -1253,16 +1253,16 @@ export async function showAdmin(ctx) {
   const catalogRows = catalogs.map((c) => `<div class="catalog-admin-row">
       ${iconHTML(c.icon)}
       <span class="n">${h(c.name)}</span>
-      <button type="button" class="btn ghost" data-edit-catalog="${h(c.id)}">${iconHTML("fi-rr-edit")}Editar</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-edit-catalog="${h(c.id)}">${iconHTML("fi-rr-edit")}Editar</button>
     </div>`).join("");
   const catalogCard = `<section class="catalog-form" id="catalogCard" aria-label="Nuevo catálogo">
       <h3 id="catalogFormTitle">Nuevo catálogo</h3>
-      <label for="catName">Nombre</label><input id="catName" maxlength="40">
-      <div class="err" data-ce="name"></div>
-      <label for="catIcon">Icono</label><input id="catIcon" value="fi-rr-box" autocomplete="off">
-      <p class="hint">Clase de Uicons, por ejemplo fi-rr-box. Busca la tuya en flaticon.com/uicons</p>
+      <div class="form-group"><label for="catName">Nombre</label><input class="form-control" id="catName" maxlength="40">
+      <div class="err" data-ce="name"></div></div>
+      <div class="form-group"><label for="catIcon">Icono</label><input class="form-control" id="catIcon" value="fi-rr-box" autocomplete="off">
+      <p class="hint">Clase de Uicons, por ejemplo fi-rr-box. Busca la tuya en flaticon.com/uicons</p></div>
       <p class="err" id="catErr" role="alert"></p>
-      <p class="catalog-form-actions"><button type="button" class="btn" id="catSave">Crear catálogo</button><button type="button" class="btn ghost" id="catCancel">Cancelar</button></p>
+      <p class="catalog-form-actions"><button type="button" class="btn btn-primary" id="catSave">Crear catálogo</button><button type="button" class="btn btn-outline-secondary" id="catCancel">Cancelar</button></p>
       <h4>Catálogos existentes</h4>
       <div class="catalog-admin-list">${catalogRows}</div>
     </section>`;
@@ -1272,40 +1272,40 @@ export async function showAdmin(ctx) {
   const orphanCard = `<section class="catalog-form" id="orphanCard" aria-label="Productos sin catálogo">
       <h3>Productos sin catálogo</h3>
       <p class="hint" id="orphanCount">${h(`${orphans.length} producto(s) sin catálogo`)}</p>
-      <p class="catalog-form-actions"><button type="button" class="btn" id="orphanAssign"${!orphans.length || !firstCatalog ? " disabled" : ""}>Asignarles ${h(firstCatalog?.name ?? "")}</button></p>
+      <p class="catalog-form-actions"><button type="button" class="btn btn-primary" id="orphanAssign"${!orphans.length || !firstCatalog ? " disabled" : ""}>Asignarles ${h(firstCatalog?.name ?? "")}</button></p>
       <p class="err" id="orphanErr" role="alert"></p>
     </section>`;
   // RF-21: orden de DOM = orden visual; sin order de CSS.
   const createForm = `${createButtons}
     <form class="box" id="pf" novalidate>
       <h3 id="ft">Nuevo producto</h3>
-      <label for="files">Fotografías (1 a ${MAX_PHOTOS})</label><div class="slots" id="slots"></div>
-      <input type="file" id="files" accept="image/*" multiple><div class="err" data-e="photos"></div>
-      <label for="name">Nombre</label><input id="name" maxlength="80" enterkeyhint="next" autocomplete="off"><div class="err" data-e="name"></div>
-      <label for="catalogId">Catálogo</label><select id="catalogId" enterkeyhint="next" autocomplete="off">${catalogOptions}</select><div class="err" data-e="catalogId"></div>
-      <label class="preorder-switch" for="preorder"><input type="checkbox" id="preorder"> Producto bajo pedido (sin precio ni existencias)</label>
+      <div class="form-group"><label for="files">Fotografías (1 a ${MAX_PHOTOS})</label><div class="slots" id="slots"></div>
+      <input type="file" id="files" accept="image/*" multiple><div class="err" data-e="photos"></div></div>
+      <div class="form-group"><label for="name">Nombre</label><input class="form-control" id="name" maxlength="80" enterkeyhint="next" autocomplete="off"><div class="err" data-e="name"></div></div>
+      <div class="form-group"><label for="catalogId">Catálogo</label><select class="custom-select" id="catalogId" enterkeyhint="next" autocomplete="off">${catalogOptions}</select><div class="err" data-e="catalogId"></div></div>
+      <div class="form-group custom-control custom-switch preorder-switch"><input type="checkbox" class="custom-control-input" id="preorder"><label class="custom-control-label" for="preorder">Producto bajo pedido (sin precio ni existencias)</label></div>
       <p class="hint">Sin precio ni existencias: se cotiza por WhatsApp y el costo real se captura al registrar la venta.</p>
       <div id="priceCostFields">
-      <div class="row"><div><label for="price">Precio al público (${APP.currency})</label><input id="price" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="err" data-e="price"></div></div>
-      <div><label for="cost">Precio de inversión</label><input id="cost" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="err" data-e="cost"></div></div></div>
+      <div class="ef-row"><div class="form-group"><label for="price">Precio al público (${APP.currency})</label><input class="form-control" id="price" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="err" data-e="price"></div></div>
+      <div class="form-group"><label for="cost">Precio de inversión</label><input class="form-control" id="cost" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="err" data-e="cost"></div></div></div>
       </div>
       <p id="mg" class="msg" style="padding:.3rem;text-align:left"></p>
-      <div id="stockField">
-      <label for="stock">Existencias</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="1">
+      <div id="stockField" class="form-group">
+      <label for="stock">Existencias</label><input class="form-control" id="stock" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="1">
       <div class="err" data-e="stock"></div>
       </div>
       <p id="stockPreview" class="msg" style="padding:.3rem;text-align:left"></p>
-      <label for="description">Descripción</label><textarea id="description" rows="4" maxlength="2000" enterkeyhint="next" autocomplete="off"></textarea><div class="err" data-e="description"></div>
-      <p class="form-actions" style="display:flex;gap:.6rem"><button class="btn" id="save">Guardar producto</button><button type="button" class="btn ghost" id="btnClear">Limpiar</button></p>
+      <div class="form-group"><label for="description">Descripción</label><textarea class="form-control" id="description" rows="4" maxlength="2000" enterkeyhint="next" autocomplete="off"></textarea><div class="err" data-e="description"></div></div>
+      <p class="form-actions" style="display:flex;gap:.6rem"><button class="btn btn-primary" id="save">Guardar producto</button><button type="button" class="btn btn-outline-secondary" id="btnClear">Limpiar</button></p>
     </form>`;
   const inventoryPanel = `<div class="panel inventory-panel">
       <h3>Productos (${list.length})</h3>
       <div class="inventory-filters">
-        <div class="filter-field"><label for="invCatalog">Catálogo</label><select id="invCatalog">${inventoryCatalogOptions}</select></div>
-        <div class="filter-field filter-grow"><label for="invQ">Buscar por nombre</label><input id="invQ" type="search" value="${h(inventoryQuery)}" placeholder="Buscar producto" autocomplete="off"></div>
+        <div class="form-group filter-field"><label for="invCatalog">Catálogo</label><select class="custom-select" id="invCatalog">${inventoryCatalogOptions}</select></div>
+        <div class="form-group filter-field filter-grow"><label for="invQ">Buscar por nombre</label><input class="form-control" id="invQ" type="search" value="${h(inventoryQuery)}" placeholder="Buscar producto" autocomplete="off"></div>
       </div>
       <div id="invList"></div>
-      <p class="inventory-more"><button type="button" class="btn ghost" id="invMore" hidden>Mostrar más</button></p>
+      <p class="inventory-more"><button type="button" class="btn btn-outline-secondary" id="invMore" hidden>Mostrar más</button></p>
     </div>`;
 
   const salesPeriodOptions = SALES_PERIODS.map(([id, label]) => `<option value="${h(id)}"${salesPeriod === id ? " selected" : ""}>${h(label)}</option>`).join("");
@@ -1313,33 +1313,33 @@ export async function showAdmin(ctx) {
   const salesPanel = `<div class="panel sales-panel">
       <h3>Ventas</h3>
       <div class="sales-filters">
-        <div class="filter-field"><label for="salesPeriod">Periodo</label><select id="salesPeriod">${salesPeriodOptions}</select></div>
-        <div class="filter-field"><label for="salesCatalog">Catálogo</label><select id="salesCatalog">${salesCatalogOptions}</select></div>
-        <div class="filter-field sales-custom" id="salesCustom"${salesPeriod === "custom" ? "" : " hidden"}>
-          <label for="salesFrom">Desde</label><input type="date" id="salesFrom" value="${h(salesFrom)}">
-          <label for="salesTo">Hasta</label><input type="date" id="salesTo" value="${h(salesTo)}">
+        <div class="form-group filter-field"><label for="salesPeriod">Periodo</label><select class="custom-select" id="salesPeriod">${salesPeriodOptions}</select></div>
+        <div class="form-group filter-field"><label for="salesCatalog">Catálogo</label><select class="custom-select" id="salesCatalog">${salesCatalogOptions}</select></div>
+        <div class="form-group filter-field sales-custom" id="salesCustom"${salesPeriod === "custom" ? "" : " hidden"}>
+          <label for="salesFrom">Desde</label><input class="form-control" type="date" id="salesFrom" value="${h(salesFrom)}">
+          <label for="salesTo">Hasta</label><input class="form-control" type="date" id="salesTo" value="${h(salesTo)}">
         </div>
       </div>
-      <p class="sales-actions"><button type="button" class="btn ghost" id="salesCsv">Descargar CSV</button><button type="button" class="btn ghost" id="salesPrint">Imprimir corte</button></p>
+      <p class="sales-actions"><button type="button" class="btn btn-outline-secondary" id="salesCsv">Descargar CSV</button><button type="button" class="btn btn-outline-secondary" id="salesPrint">Imprimir corte</button></p>
       <p class="err" id="salesErr" role="alert"></p>
       <div id="salesReport"><p class="msg">Cargando ventas…</p></div>
       <div class="sales-recalculate">
         <h3>Totales del Resumen</h3>
         <p>Los totales del Resumen se calculan con las ventas registradas. Si algo no cuadra, puedes recalcularlos.</p>
-        <p><button type="button" class="btn ghost" id="salesRecalculate">Recalcular totales de ventas</button></p>
+        <p><button type="button" class="btn btn-outline-secondary" id="salesRecalculate">Recalcular totales de ventas</button></p>
       </div>
     </div>`;
 
   const reservationsPanel = `<div class="panel reservations-panel">
       <h3>Apartados</h3>
       <div class="reservations-filters">
-        <div class="filter-field"><label for="resFilter">Estado</label><select id="resFilter">
+        <div class="form-group filter-field"><label for="resFilter">Estado</label><select class="custom-select" id="resFilter">
           <option value="nuevo"${reservationsFilter === "nuevo" ? " selected" : ""}>Nuevos</option>
           <option value="contactado"${reservationsFilter === "contactado" ? " selected" : ""}>Contactados</option>
           <option value="cerrado"${reservationsFilter === "cerrado" ? " selected" : ""}>Cerrados</option>
           <option value="all"${reservationsFilter === "all" ? " selected" : ""}>Todos</option>
         </select></div>
-        <button type="button" class="btn ghost" id="resDeleteClosed">Borrar cerrados</button>
+        <button type="button" class="btn btn-outline-secondary" id="resDeleteClosed">Borrar cerrados</button>
       </div>
       <p class="err" id="resErr" role="alert"></p>
       <div id="reservationsList"><p class="msg">Cargando apartados…</p></div>
@@ -1351,7 +1351,7 @@ export async function showAdmin(ctx) {
   // (ctx.loadCatalogs() aplica resolveCatalogs); se recalcula en cada
   // recarga del panel tras guardar, borrar o vender (showAdmin).
   const byCatalog = summarizeByCatalog(list, priv, catalogs);
-  $app.innerHTML = `<div class="admin-head"><h2>Panel</h2><button class="btn ghost" id="out">Salir</button></div>
+  $app.innerHTML = `<div class="admin-head"><h2>Panel</h2><button class="btn btn-outline-secondary" id="out">Salir</button></div>
     ${tabsHTML(activeTab, ctx.newReservationsCount?.() ?? 0)}
     ${panel("resumen", activeTab, summaryHTML(summarize(list, priv)) + catalogSummaryHTML(byCatalog, investmentShares(byCatalog.rows)) + topAdminCard)}
     ${panel("crear", activeTab, createForm)}
