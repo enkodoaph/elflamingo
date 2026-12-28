@@ -177,14 +177,14 @@ const SOLD = { id: "p1", name: "Osito", description: "Suave", price: 100, availa
 
 test("listHTML producto vendido muestra etiqueta 'Vendido'", () => {
   const html = listHTML([SOLD]);
-  assert.ok(html.includes('<span class="tag">Vendido</span>'), "etiqueta Vendido");
+  assert.ok(html.includes('<span class="badge badge-dark tag">Vendido</span>'), "etiqueta Vendido");
 });
 
 test("listHTML la etiqueta aparece para cualquier estado distinto de 'disponible'", () => {
   const tag = (a) => listHTML([{ ...SOLD, availability: a }]);
-  assert.ok(tag("agotado").includes('<span class="tag">Agotado</span>'), "agotado → Agotado");
-  assert.ok(tag("vendido").includes('<span class="tag">Vendido</span>'), "vendido → Vendido");
-  assert.ok(!tag("disponible").includes('class="tag"'), "disponible → sin etiqueta");
+  assert.ok(tag("agotado").includes('<span class="badge badge-dark tag">Agotado</span>'), "agotado → Agotado");
+  assert.ok(tag("vendido").includes('<span class="badge badge-dark tag">Vendido</span>'), "vendido → Vendido");
+  assert.ok(!tag("disponible").includes("badge-dark tag"), "disponible → sin etiqueta");
 });
 
 test("detailHTML producto vendido muestra 'Este producto ya fue vendido.'", () => {
@@ -491,7 +491,7 @@ test("searchBarHTML muestra el contador de filtros activos sin contar el texto",
     sort: "price-asc",
     hideSold: true,
   });
-  assert.match(html, /class="filter-count"[^>]*>4<\/span>/, "catálogo + mínimo + orden + ocultar = 4");
+  assert.match(html, /class="badge badge-primary filter-count"[^>]*>4<\/span>/, "catálogo + mínimo + orden + ocultar = 4");
 });
 
 test("searchBarHTML escapa el texto de búsqueda y los nombres", () => {

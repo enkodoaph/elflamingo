@@ -48,4 +48,5 @@ export function initSettings() {
   }
 
   if (closeBtn) closeBtn.addEventListener("click", () => dialog.close());
+  dialog.querySelector("#closeSettingsX")?.addEventListener("click", () => dialog.close());
 }

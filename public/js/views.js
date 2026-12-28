@@ -47,18 +47,18 @@ export function searchBarHTML(catalogs = [], filters = DEFAULT_FILTERS) {
   const count = activeFilterCount(f);
   const options = list.map((c) => `<option value="${h(c.id)}"${f.catalogId === c.id ? " selected" : ""}>${h(c.name)}</option>`).join("");
   return `<form class="filters-bar" id="filtersBar" role="search">
-    <div class="filter-field">
+    <div class="form-group filter-field">
       <label for="filterCatalog">Tipo</label>
-      <select id="filterCatalog" name="catalogId">
+      <select class="custom-select" id="filterCatalog" name="catalogId">
         <option value=""${f.catalogId ? "" : " selected"}>Todos</option>${options}
       </select>
     </div>
-    <div class="filter-field filter-grow">
+    <div class="form-group filter-field filter-grow">
       <label for="filterQ">Buscar</label>
-      <input id="filterQ" name="q" type="search" value="${h(f.q)}" placeholder="Buscar producto" autocomplete="off">
+      <input class="form-control" id="filterQ" name="q" type="search" value="${h(f.q)}" placeholder="Buscar producto" autocomplete="off">
     </div>
-    <button class="btn" type="submit">Buscar</button>
-    <button class="btn ghost" type="button" id="openFilters" aria-haspopup="dialog" aria-controls="filters">${iconHTML("fi-rr-settings-sliders")}Filtros${count ? ` <span class="filter-count" aria-label="${count} filtros activos">${count}</span>` : ""}</button>
+    <button class="btn btn-primary" type="submit">Buscar</button>
+    <button class="btn btn-outline-secondary" type="button" id="openFilters" aria-haspopup="dialog" aria-controls="filters">${iconHTML("fi-rr-settings-sliders")}Filtros${count ? ` <span class="badge badge-primary filter-count" aria-label="${count} filtros activos">${count}</span>` : ""}</button>
   </form>`;
 }
 
@@ -67,22 +67,29 @@ export function filterDialogHTML(filters = DEFAULT_FILTERS) {
   const f = { ...DEFAULT_FILTERS, ...(filters ?? {}) };
   const numberValue = (n) => (typeof n === "number" && Number.isFinite(n) ? String(n) : "");
   return `<dialog id="filters" aria-labelledby="filtersTitle">
-    <h2 id="filtersTitle">Filtros</h2>
-    <label for="minPrice">Precio mínimo</label>
-    <input id="minPrice" type="text" inputmode="decimal" value="${h(numberValue(f.minPrice))}" placeholder="Sin límite">
-    <label for="maxPrice">Precio máximo</label>
-    <input id="maxPrice" type="text" inputmode="decimal" value="${h(numberValue(f.maxPrice))}" placeholder="Sin límite">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title" id="filtersTitle">Filtros</h2>
+      <button type="button" class="close" id="closeFilters" aria-label="Cerrar"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="modal-body">
+    <div class="form-group"><label for="minPrice">Precio mínimo</label>
+    <input class="form-control" id="minPrice" type="text" inputmode="decimal" value="${h(numberValue(f.minPrice))}" placeholder="Sin límite"></div>
+    <div class="form-group"><label for="maxPrice">Precio máximo</label>
+    <input class="form-control" id="maxPrice" type="text" inputmode="decimal" value="${h(numberValue(f.maxPrice))}" placeholder="Sin límite"></div>
     <p class="hint">${h("Los productos bajo pedido no tienen precio y se ocultan al filtrar por precio.")}</p>
-    <label for="sort">Ordenar por</label>
-    <select id="sort">${SORT_OPTIONS.map(([value, label]) => `<option value="${value}"${f.sort === value ? " selected" : ""}>${label}</option>`).join("")}</select>
-    <label class="check" for="hideSold"><input id="hideSold" type="checkbox"${f.hideSold ? " checked" : ""}> Ocultar vendidos</label>
-    <div class="actions"><button type="button" class="btn ghost" id="clearFilters">Limpiar</button><button type="button" class="btn" id="applyFilters">Aplicar</button></div>
+    <div class="form-group"><label for="sort">Ordenar por</label>
+    <select class="custom-select" id="sort">${SORT_OPTIONS.map(([value, label]) => `<option value="${value}"${f.sort === value ? " selected" : ""}>${label}</option>`).join("")}</select></div>
+    <div class="form-group custom-control custom-switch check"><input class="custom-control-input" id="hideSold" type="checkbox"${f.hideSold ? " checked" : ""}><label class="custom-control-label" for="hideSold">Ocultar vendidos</label></div>
+    </div>
+    <div class="modal-footer actions"><button type="button" class="btn btn-outline-secondary" id="clearFilters">Limpiar</button><button type="button" class="btn btn-primary" id="applyFilters">Aplicar</button></div>
+  </div>
   </dialog>`;
 }
 
 function emptyResultsHTML(message) {
   return `<p class="msg">${h(message)}</p>
-    <p class="filters-empty"><button type="button" class="btn ghost" id="clearFiltersEmpty">Limpiar filtros</button></p>`;
+    <p class="filters-empty"><button type="button" class="btn btn-outline-secondary" id="clearFiltersEmpty">Limpiar filtros</button></p>`;
 }
 
 /* Pie de la lista (RF-19): botón para pedir otra tanda, «Cargando…» o el final. */
@@ -92,7 +99,7 @@ export function loadMoreHTML({ loading = false, done = false, hasItems = false, 
   if (!hasItems) return "";
   if (done) return wrap('<p class="msg">No hay más productos</p>');
   // RF-33: mientras llega la lista nueva (instantánea pintada) el botón queda deshabilitado.
-  return wrap(`<button type="button" class="btn ghost" id="loadMore"${disabled ? " disabled" : ""}>Ver más productos</button>`);
+  return wrap(`<button type="button" class="btn btn-outline-secondary" id="loadMore"${disabled ? " disabled" : ""}>Ver más productos</button>`);
 }
 
 /* Portada (RF-13, RF-14, RF-15, RF-19): tarjetas de catálogos con conteo + productos. */
@@ -173,8 +180,8 @@ function productCardHTML(p, badgeHTML = "", footerHTML = "", { lazy = true } = {
   // RF-27: bajo pedido nunca muestra precio (ni uno numérico por error).
   const preorder = p.fulfillment === "preorder" || p.availability === "pedido";
   const tag = preorder
-    ? `<span class="tag tag-preorder" data-availability="pedido">${h("Bajo pedido")}</span>`
-    : p.availability !== "disponible" ? `<span class="tag">${h(availabilityLabel(p.availability))}</span>` : "";
+    ? `<span class="badge badge-primary tag tag-preorder" data-availability="pedido">${h("Bajo pedido")}</span>`
+    : p.availability !== "disponible" ? `<span class="badge badge-dark tag">${h(availabilityLabel(p.availability))}</span>` : "";
   // RF-33: miniaturas con decoding="async" y, salvo las primeras de la lista o
   // las de «Más vistos», loading="lazy".
   const imgAttrs = lazy ? 'loading="lazy" decoding="async"' : 'decoding="async"';
@@ -206,7 +213,7 @@ export function topViewedHTML(items, { showCounts = false } = {}) {
     const p = it.product;
     const rank = Number.isFinite(it.rank) && it.rank > 0 ? Math.floor(it.rank) : i + 1;
     const views = Number.isFinite(it.views) ? Math.floor(it.views) : 0;
-    const badge = `<span class="top-rank top-viewed-rank" aria-label="Puesto ${h(String(rank))}">${h(String(rank))}</span>`;
+    const badge = `<span class="badge badge-primary top-rank top-viewed-rank" aria-label="Puesto ${h(String(rank))}">${h(String(rank))}</span>`;
     const footer = showCounts === true
       ? `<span class="top-viewed-views top-viewed-count">${h(`${views} ${views === 1 ? "vista" : "vistas"}`)}</span>`
       : "";
@@ -230,9 +237,9 @@ export function detailHTML(p, { pageUrl = "", whatsapp = APP.whatsapp, catalog =
   const waLabel = preorder ? "Cotizar por WhatsApp" : p.availability === "disponible" ? "Preguntar por WhatsApp" : "Preguntar cuándo habrá";
   // RF-30: apartar desde el detalle, solo si el producto se puede apartar (RF-29).
   const reserveBtn = canReserve(p)
-    ? `<button type="button" class="btn reserve" id="reserveBtn" data-product-id="${h(p.id)}">${h(p.availability === "pedido" ? "Pedirlo" : "Apartar")}</button>`
+    ? `<button type="button" class="btn btn-outline-primary reserve" id="reserveBtn" data-product-id="${h(p.id)}">${h(p.availability === "pedido" ? "Pedirlo" : "Apartar")}</button>`
     : "";
-  const waBtn = wa ? `<a class="btn wa" href="${h(wa)}" target="_blank" rel="noopener">${iconHTML("fi-brands-whatsapp")}${waLabel}</a>` : "";
+  const waBtn = wa ? `<a class="btn btn-success wa" href="${h(wa)}" target="_blank" rel="noopener">${iconHTML("fi-brands-whatsapp")}${waLabel}</a>` : "";
   const actions = waBtn || reserveBtn ? `<div class="detail-actions">${waBtn}${reserveBtn}</div>` : "";
   const backHref = catalog ? `#/c/${encodeURIComponent(catalog.id)}` : "#/";
   const backLabel = catalog ? `Volver a ${h(catalog.name)}` : "Volver al catálogo";
@@ -390,7 +397,7 @@ export function catalogSummaryHTML(result, shares) {
       <p class="catalog-summary-row"><span>Inversión</span><strong>${h(money(num(s.investment)))}</strong></p>
       <p class="catalog-summary-row"><span>Ganancia esperada</span><strong>${h(money(expected))}</strong></p>
       ${hasMargin ? `<p class="summary-sub">Margen: ${h(String(marginPct))}%</p>` : ""}
-      <div class="catalog-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${h(String(Math.round(advance * 10) / 10))}" aria-label="Avance de la ganancia realizada"><span class="catalog-progress-fill" style="width:${pctText(advance)}%"></span></div>
+      <div class="progress catalog-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${h(String(Math.round(advance * 10) / 10))}" aria-label="Avance de la ganancia realizada"><span class="progress-bar catalog-progress-fill" style="width:${pctText(advance)}%"></span></div>
       <p class="summary-sub">${h(`${num(s.stockUnits)} piezas en existencia · ${num(s.soldUnits)} vendidas`)}</p>
       ${estimatedUnitsNote(num(s.estimatedUnits))}
       ${withoutCostNote}
@@ -448,10 +455,10 @@ export function salesRowHTML(sale, catalogs = []) {
   const voided = s.voided === true;
   const cid = catalogOf(s);
   const cell = (label, html) => `<td data-label="${h(label)}">${html}</td>`;
-  const preorderTag = s.fulfillment === "preorder" ? ` <span class="sales-preorder-tag">${h("Pedido")}</span>` : "";
-  const product = `${h(String(s.productName ?? ""))}${preorderTag}${voided ? ` <span class="sales-voided-tag">${h("Anulada")}</span>` : ""}`;
+  const preorderTag = s.fulfillment === "preorder" ? ` <span class="badge badge-primary sales-preorder-tag">${h("Pedido")}</span>` : "";
+  const product = `${h(String(s.productName ?? ""))}${preorderTag}${voided ? ` <span class="badge badge-danger sales-voided-tag">${h("Anulada")}</span>` : ""}`;
   const action = !voided && s.id != null && s.id !== ""
-    ? `<button type="button" class="btn ghost sales-void" data-void="${h(String(s.id))}">Anular</button>`
+    ? `<button type="button" class="btn btn-outline-secondary btn-sm sales-void" data-void="${h(String(s.id))}">Anular</button>`
     : "";
   return `<tr class="sales-row${voided ? " voided" : ""}">
     ${cell("Fecha y hora", h(fmtDateTime(s.soldAt)))}
@@ -499,7 +506,7 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
   const subtotals = byCatalog.length
     ? `<section class="sales-by-catalog" aria-label="Subtotales por catálogo">
         <h3>Por catálogo</h3>
-        <div class="sales-table-wrap"><table class="sales-subtotals">
+        <div class="sales-table-wrap"><table class="table sales-subtotals">
           <thead><tr><th>Catálogo</th><th>Piezas</th><th>Total vendido</th><th>Costo</th><th>Ganancia</th></tr></thead>
           <tbody>${byCatalog.map((c) => `<tr>
             <td data-label="Catálogo">${h(String(c.name ?? c.id ?? ""))}</td>
@@ -513,7 +520,7 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
     : "";
 
   const table = list.length
-    ? `<div class="sales-table-wrap"><table class="sales-table">
+    ? `<div class="sales-table-wrap"><table class="table sales-table">
         <thead><tr><th>Fecha y hora</th><th>Producto</th><th>Catálogo</th><th>Precio de lista</th><th>Precio de venta</th><th>Costo</th><th>Ganancia</th><th>Nota</th><th>Acción</th></tr></thead>
         <tbody>${list.map((s) => salesRowHTML(s, catalogs)).join("")}</tbody>
       </table></div>`
@@ -544,7 +551,7 @@ export function salesReportHTML({ summary, sales, catalogs = [], truncated = fal
  * actualiza por [data-reservations-badge]. Sin nuevos queda oculta. */
 export function newReservationsBadgeHTML(count = 0) {
   const n = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
-  return `<span class="tab-badge" data-reservations-badge${n ? "" : " hidden"}>${h(String(n))}</span>`;
+  return `<span class="badge badge-danger tab-badge" data-reservations-badge${n ? "" : " hidden"}>${h(String(n))}</span>`;
 }
 
 /* Una fila de apartado: nombre (si hay), teléfono tel:, fecha local, estado
@@ -556,14 +563,14 @@ export function reservationRowHTML(r, { siteName = "", defaultCountryCode = APP.
   const waText = `Hola, te escribo de ${siteName} sobre tu apartado de "${item.productName ?? ""}"`;
   const waLink = waLinkForPhone(item.phone, defaultCountryCode, waText);
   const id = h(String(item.id ?? ""));
-  const actionBtn = (attr, label, cls = "btn ghost") =>
+  const actionBtn = (attr, label, cls = "btn btn-outline-secondary btn-sm") =>
     `<button type="button" class="${cls}" data-reservation-${attr}="${id}">${h(label)}</button>`;
   const actions = [
-    waLink ? `<a class="btn ghost" href="${h(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : "",
+    waLink ? `<a class="btn btn-outline-secondary btn-sm" href="${h(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : "",
     item.status === "nuevo" ? actionBtn("contact", "Contactado") : "",
     item.status !== "cerrado" ? actionBtn("close", "Cerrar") : "",
     item.status !== "cerrado" ? actionBtn("sell", "Registrar venta") : "",
-    actionBtn("delete", "Borrar", "btn danger"),
+    actionBtn("delete", "Borrar", "btn btn-danger btn-sm"),
   ].join("");
   return `<article class="reservation-row" data-reservation-id="${id}">
     <div class="reservation-main">

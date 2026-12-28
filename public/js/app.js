@@ -100,6 +100,7 @@ function initHeader() {
   if (menuBtn && drawer) {
     menuBtn.addEventListener("click", openDrawer);
     document.getElementById("closeDrawer")?.addEventListener("click", closeDrawer);
+    document.getElementById("closeDrawerX")?.addEventListener("click", closeDrawer);
     drawer.addEventListener("click", (e) => {
       // Clic fuera del contenido (backdrop) o en el botón Cerrar.
       if (e.target === drawer) closeDrawer();
@@ -180,7 +181,7 @@ async function initSite() {
   }
 }
 
-const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.className = "on"; setTimeout(() => (t.className = ""), 2500); };
+const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.className = "toast on"; setTimeout(() => (t.className = "toast"), 2500); };
 
 /* RF-31: pinta el conteo de nuevos en todas las insignias (pestaña y Panel). */
 function paintReservationsBadge(count) {
@@ -548,6 +549,7 @@ function bindFilters({ catalogs, route }) {
   });
 
   document.getElementById("openFilters")?.addEventListener("click", () => dialog.showModal());
+  document.getElementById("closeFilters")?.addEventListener("click", () => dialog.close());
 
   document.getElementById("clearFilters")?.addEventListener("click", () => {
     document.getElementById("minPrice").value = "";
