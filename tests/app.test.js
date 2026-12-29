@@ -183,10 +183,40 @@ test("RF-38: app.js monta la barra una sola vez en #searchSlot y la ruta catalog
   assert.ok(APP.includes("document.activeElement"), "al actualizar no repinta el campo enfocado al escribir");
 });
 
-test("RF-38: styles.css trae .ef-hero compacto y la barra desplegable móvil bajo el navbar", () => {
-  const hero = CSS.slice(CSS.indexOf(".ef-hero"), CSS.indexOf(".ef-hero") + 400);
-  assert.match(hero, /1\.4rem/, "título del hero de 1.4rem");
-  assert.match(mobileCss, /\.ef-hero[^{]*\{[^}]*1\.2rem/, "título del hero de 1.2rem en móvil");
+test("RF-41: styles.css ya no trae la bienvenida y conserva la barra plegable móvil bajo el navbar (RF-38)", () => {
+  assert.ok(!CSS.includes(".ef-hero"), "sin reglas .ef-hero (RF-41)");
+  assert.ok(!CSS.includes("hero-title"), "sin título de bienvenida (RF-41)");
   assert.match(mobileCss, /search-collapsed/, "barra plegable en móvil");
   assert.match(mobileCss, /\.catalog-nav\{[^}]*overflow-x:\s*auto/, "fichas con desplazamiento horizontal en móvil");
+});
+
+/* RF-41: rediseño visual rosa y blanco. */
+test("RF-41: el título vuelve al sitio al salir del detalle (portada, catálogos y panel)", () => {
+  assert.match(APP, /r\.name !== "detail"[\s\S]{0,200}document\.title\s*=\s*`\$[\s\S]{0,80}siteName\} · Catálogo`/, "render restaura el título por defecto fuera del detalle");
+  assert.ok(APP.includes("document.title = `${p.name} · ${currentSite.siteName}`"), "el detalle sigue poniendo el producto");
+});
+
+test("RF-41: styles.css y bootstrap-theme.css definen la escala de espaciado y la paleta rosa y blanco", () => {
+  const THEME = fs.readFileSync(path.join(ROOT, "public", "css", "bootstrap-theme.css"), "utf8");
+  for (const [name, value] of [["--space-1", "4px"], ["--space-2", "8px"], ["--space-3", "12px"], ["--space-4", "16px"], ["--space-5", "24px"], ["--space-6", "32px"]]) {
+    assert.ok(CSS.includes(`${name}:${value}`), `${name} es ${value}`);
+  }
+  for (const decl of [
+    "--bg:#fff7f9", "--card:#ffffff", "--soft:#fde8ee", "--line:#f6d3de", "--control-line:#b9788d",
+    "--ink:#3a1f29", "--mute:#7a5663", "--blue:#b52f62", "--on-blue:#ffffff", "--ok:#2f6b3f", "--bad:#b3261e",
+  ]) assert.ok(CSS.includes(decl), `claro trae ${decl}`);
+  for (const decl of [
+    "--bg:#171014", "--card:#231a1f", "--soft:#30222a", "--line:#47333d", "--control-line:#8a6675",
+    "--ink:#fbeef2", "--mute:#cdb2bc", "--blue:#ff8fb3", "--on-blue:#2b0f1a", "--ok:#9fd6a0", "--on-ok:#10240f", "--bad:#ff9a90", "--on-bad:#2b0f0c",
+  ]) assert.ok(CSS.includes(decl), `oscuro trae ${decl}`);
+  assert.ok(CSS.includes(".site-footer"), "pie en styles.css");
+  assert.match(THEME, /\.btn\{[^}]*gap:\s*var\(--space-2/, "botones del puente con gap de 8px");
+  assert.match(THEME, /\.form-control\{[^}]*height:\s*48px/, "input a 48px en el puente");
+  assert.match(THEME, /\.custom-select\{[^}]*height:\s*48px/, "select a 48px en el puente");
+  assert.ok(!/#2f6bff|#007bff|#0b1730|#10162a|#c4405c|#4a2530|#f28aa0/i.test(`${CSS}\n${THEME}`), "sin azules viejos escritos a mano");
+});
+
+test("RF-41: el menú de portada elimina el hero y el html usa la paleta nueva", () => {
+  assert.ok(!APP.includes("heroText"), "app.js ya no pasa textos del hero");
+  assert.ok(INDEX.includes('content="#fff7f9"'), "theme-color rosa claro");
 });

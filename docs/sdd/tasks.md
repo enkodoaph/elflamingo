@@ -234,5 +234,14 @@
 - [x] T217 Auditoría de iconos: `public/icons-test.html` sin enlazar desde la app, `noindex`, con los mismos CSS de Uicons y cada clase usada con su nombre debajo desde un arreglo único (RF-40)
 - [x] T218 `styles.css`: `.ef-emoji` (tamaño acorde al contexto, `line-height: 1`, fuente de emoji del sistema) bien en tarjetas de catálogo, fichas, menú y panel; ejecutar `npm test` completo sin commit (RF-40)
 
+- [x] T219 RF-41 «Rediseño visual rosa y blanco» en spec y plan (paleta exacta claro/oscuro, escala de espaciado, componentes a 44/48 px, sin sección de bienvenida, título de pestaña que vuelve al sitio) y actualización de RF-36/RF-38/RF-39 que mencionaban el hero y la paleta anterior (RF-41)
+- [x] T220 Pruebas primero para RF-41: nuevos `DEFAULT_SITE`/`PALETTE_FLAMINGO` en `tests/site-settings.test.js`, portada sin bienvenida en `tests/views.test.js`, título restaurado al salir del detalle y CSS de espaciado/paleta en `tests/app.test.js`, sin borrar comprobaciones (RF-41)
+- [x] T221 `views.js`: eliminar la sección de bienvenida de `homeHTML` (HTML y parámetros que solo ella usaba) sin dejar hueco; `styles.css`/`bootstrap-theme.css` sin las reglas `.ef-hero`/`jumbotron` de bienvenida (RF-41)
+- [x] T222 `styles.css` y `bootstrap-theme.css`: escala `--space-*`, paleta rosa y blanco exacta en claro y en los dos bloques gemelos de oscuro, navbar blanco/pie `--soft` en claro y `--card` en oscuro, puente completo (botones outline/hover/active/disabled, enlaces, pestañas, formularios, listas, modales, offcanvas, dropdowns, toasts, focos), iconos con `gap` y `line-height: 1` (RF-41)
+- [x] T223 Controles y búsqueda: select/input a 48 px sin recorte de texto, barra a 48 px con fila propia a <992 px y botones debajo a <576 px; tarjetas/paneles 16/24 px, «Ver más productos» a 24 px de la cuadrícula e Inventario móvil con acciones debajo del nombre; segmentos «Por catálogo» distinguibles con leyenda (RF-41)
+- [x] T224 `site-settings.js`: `DEFAULT_SITE` y `PALETTE_FLAMINGO` a `#b52f62`/`#ffffff`/`#fde8ee` sin escribir en Firebase; `index.html` y manifest con la nueva paleta (RF-41)
+- [x] T225 `app.js`: restaurar `document.title` a «<sitio> · Catálogo» al salir del detalle (portada, catálogos y panel), con su prueba (RF-41)
+- [x] T226 Verificación RF-41: script de contrastes ≥4,5 en texto y ≥3 en bordes/foco en ambos temas, grep sin azules escritos a mano, revisión a 360/768/1280 px si el entorno lo permite y `npm test` completo sin commit (RF-41)
+
 > Nota: el encargo pedía T52–T54, pero esos números ya están ocupados por las tareas de iconos (T52–T54); las tareas nuevas usan los siguientes números libres.
 

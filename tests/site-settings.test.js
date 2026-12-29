@@ -35,9 +35,9 @@ test("DEFAULT_SITE tiene los valores predeterminados pedidos", () => {
   assert.deepEqual(DEFAULT_SITE, {
     siteName: "El Flamingo",
     footerText: "Desarrollado por Enkodo v1.0",
-    mainColor: "#c4405c",
-    headerColor: "#fff8f3",
-    footerColor: "#4a2530",
+    mainColor: "#b52f62",
+    headerColor: "#ffffff",
+    footerColor: "#fde8ee",
     socials: [],
     showTopViewed: true,
     showViewCounts: false,
@@ -83,11 +83,11 @@ test("contrastRatio: valores conocidos WCAG", () => {
   assert.equal(typeof contrastRatio("#c4405c", "#ffffff"), "number", "devuelve número");
 });
 
-test("PALETTE_FLAMINGO coincide con los colores predeterminados del logo (RF-39)", () => {
+test("PALETTE_FLAMINGO coincide con los colores predeterminados del logo (RF-39, RF-41)", () => {
   assert.deepEqual(PALETTE_FLAMINGO, {
-    mainColor: "#c4405c",
-    headerColor: "#fff8f3",
-    footerColor: "#4a2530",
+    mainColor: "#b52f62",
+    headerColor: "#ffffff",
+    footerColor: "#fde8ee",
   });
   assert.equal(PALETTE_FLAMINGO.mainColor, DEFAULT_SITE.mainColor);
   assert.equal(PALETTE_FLAMINGO.headerColor, DEFAULT_SITE.headerColor);
@@ -107,18 +107,18 @@ test("RF-39: cada par de texto de los predeterminados tiene contraste >= 4.5", (
 
 /* ---------- readableTextColor ---------- */
 test("readableTextColor elige el texto de mayor contraste WCAG", () => {
-  assert.equal(readableTextColor("#ffffff"), "#10162a");
-  assert.equal(readableTextColor("#fff"), "#10162a");
+  assert.equal(readableTextColor("#ffffff"), "#3a1f29");
+  assert.equal(readableTextColor("#fff"), "#3a1f29");
   assert.equal(readableTextColor("#000000"), "#ffffff");
   assert.equal(readableTextColor("#000"), "#ffffff");
   assert.equal(readableTextColor("#0b1730"), "#ffffff");
   assert.equal(readableTextColor("#2f6bff"), "#ffffff");
-  assert.equal(readableTextColor("#f7e9a0"), "#10162a");
+  assert.equal(readableTextColor("#f7e9a0"), "#3a1f29");
 });
 
-test("readableTextColor siempre devuelve #ffffff o #10162a", () => {
+test("readableTextColor siempre devuelve #ffffff o #3a1f29", () => {
   for (const color of ["#ffffff", "#000000", "#2f6bff", "#0b1730", "#777777", "#ffcc00", "invalido", "", null]) {
-    assert.ok(["#ffffff", "#10162a"].includes(readableTextColor(color)), `color ${String(color)}`);
+    assert.ok(["#ffffff", "#3a1f29"].includes(readableTextColor(color)), `color ${String(color)}`);
   }
 });
 

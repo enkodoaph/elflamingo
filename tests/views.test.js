@@ -1168,11 +1168,14 @@ test("RF-36 botón Ver más productos con btn-block y spinner dentro mientras ca
   assert.ok(cargando.includes("sr-only"), "texto accesible sr-only");
 });
 
-test("RF-36 portada: nav-pills y tarjetas de catálogo como card con fondos pastel (hero pasa a .ef-hero en RF-38)", () => {
+test("RF-41 portada: sin sección de bienvenida, nav-pills y tarjetas de catálogo como card con fondos pastel", () => {
   const html = homeHTML(CATALOGS, CATALOG_PRODUCTS, { siteText: "Texto del sitio" });
-  assert.ok(html.includes("ef-hero"), "hero compacto .ef-hero (RF-38)");
-  assert.ok(!html.includes("jumbotron"), "sin jumbotron (RF-38)");
-  assert.ok(html.includes("Texto del sitio"), "texto del sitio si existe");
+  assert.ok(!html.includes("ef-hero"), "sin .ef-hero (RF-41)");
+  assert.ok(!html.includes("Encuentra lo que buscas"), "sin título de bienvenida (RF-41)");
+  assert.ok(!html.includes("Explora nuestros catálogos"), "sin subtítulo de bienvenida (RF-41)");
+  assert.ok(!html.includes("Texto del sitio"), "sin texto de bienvenida reutilizado (RF-41)");
+  assert.ok(!html.includes("hero"), "sin hero en la portada (RF-41)");
+  assert.ok(!html.includes("jumbotron"), "sin jumbotron (RF-38/RF-41)");
   const cards = catalogsPageHTML(CATALOGS, { juguetes: 2, perfumes: 1 });
   assert.ok(cards.includes("card catalog-card p1") || cards.includes("catalog-card card p1") || (cards.includes("card") && cards.includes("p1")), "tarjeta de catálogo como card conservando p1");
   const nav = catalogNavHTML(CATALOGS, null);
