@@ -8,6 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = fs.readFileSync(path.join(ROOT, "public", "js", "app.js"), "utf8");
 const ALERTS = fs.readFileSync(path.join(ROOT, "public", "js", "alerts.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "public", "css", "styles.css"), "utf8");
+const INDEX = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
 const mobileCss = CSS.slice(CSS.indexOf("@media(max-width:760px)"));
 
 /* RF-30: el detalle conecta #reserveBtn con promptFields, la validación de
@@ -145,4 +146,47 @@ test("RF-32: styles.css pinta «Más vistos» en 3 columnas y con scroll-snap en
   assert.match(CSS, /\.top-viewed-views\{[^}]*var\(--mute\)/, "etiqueta de vistas con variables del tema");
   assert.match(mobileCss, /\.top-viewed-grid\{[^}]*overflow-x:auto/, "desplazamiento horizontal en móvil");
   assert.match(mobileCss, /\.top-viewed-grid\{[^}]*scroll-snap-type/, "scroll-snap en móvil");
+});
+
+/* RF-38: portada compacta y búsqueda única en el navbar. */
+test("RF-38: index.html tiene exactamente un #searchPanel con #searchSlot dentro", () => {
+  assert.equal((INDEX.match(/id="searchPanel"/g) || []).length, 1, "exactamente un #searchPanel");
+  assert.equal((INDEX.match(/id="searchSlot"/g) || []).length, 1, "exactamente un #searchSlot");
+  const panel = INDEX.indexOf('id="searchPanel"');
+  const slot = INDEX.indexOf('id="searchSlot"');
+  assert.ok(panel >= 0 && slot > panel, "#searchSlot dentro de #searchPanel");
+  assert.ok(!INDEX.includes('id="search"'), "sin la segunda barra estática del encabezado");
+  assert.ok(!INDEX.includes('id="filtersBar"'), "la barra se monta desde JS, no duplicada en el HTML");
+});
+
+test("RF-38: el navbar va en orden marca, Catálogos, Admin, búsqueda y configuración", () => {
+  const iBrand = INDEX.indexOf('id="brandName"');
+  const iCatalogos = INDEX.indexOf('href="#/catalogos"');
+  const iAdmin = INDEX.indexOf('id="adminLink"');
+  const iPanel = INDEX.indexOf('id="searchPanel"');
+  const iSettings = INDEX.indexOf('id="settingsBtn"');
+  assert.ok(iBrand >= 0 && iCatalogos > iBrand, "Catálogos después de la marca");
+  assert.ok(iAdmin > iCatalogos, "Admin/Panel después de Catálogos");
+  assert.ok(iPanel > iAdmin, "#searchPanel después de Admin/Panel");
+  assert.ok(iSettings > iPanel, "configuración después de la búsqueda");
+  assert.ok(INDEX.includes('id="searchToggle"'), "botón de búsqueda móvil conservado");
+  assert.ok(INDEX.includes('id="menuBtn"'), "botón de menú móvil conservado");
+});
+
+test("RF-38: app.js monta la barra una sola vez en #searchSlot y la ruta catalogs usa catalogsPageHTML", () => {
+  assert.match(APP, /import\s*\{[^}]*\bcatalogsPageHTML\b[^}]*\}\s*from\s*"\.\/views\.js"/, "catalogsPageHTML desde views.js");
+  assert.match(APP, /import\s*\{[^}]*\bsearchBarHTML\b[^}]*\}\s*from\s*"\.\/views\.js"/, "searchBarHTML desde views.js");
+  assert.ok(APP.includes('getElementById("searchSlot")'), "monta en #searchSlot");
+  assert.ok(APP.includes("catalogsPageHTML("), "la ruta catalogs pinta catalogsPageHTML");
+  assert.ok(APP.includes('"catalogs"'), "ruta catalogs reconocida");
+  assert.ok(APP.includes("countByCatalog") || APP.includes("loadCounts("), "conteos en segundo plano como hoy");
+  assert.ok(APP.includes("document.activeElement"), "al actualizar no repinta el campo enfocado al escribir");
+});
+
+test("RF-38: styles.css trae .ef-hero compacto y la barra desplegable móvil bajo el navbar", () => {
+  const hero = CSS.slice(CSS.indexOf(".ef-hero"), CSS.indexOf(".ef-hero") + 400);
+  assert.match(hero, /1\.4rem/, "título del hero de 1.4rem");
+  assert.match(mobileCss, /\.ef-hero[^{]*\{[^}]*1\.2rem/, "título del hero de 1.2rem en móvil");
+  assert.match(mobileCss, /search-collapsed/, "barra plegable en móvil");
+  assert.match(mobileCss, /\.catalog-nav\{[^}]*overflow-x:\s*auto/, "fichas con desplazamiento horizontal en móvil");
 });

@@ -333,6 +333,20 @@
     - Dada una alerta modal, entonces usa `modal-content` con encabezado de color según el tipo (success, warning, danger, info), icono, título y botón `close`, y botones de Bootstrap en el pie (`btn-primary`/`btn-outline-secondary` y `btn-danger` en peligro); en móvil los botones van a ancho completo y el modal pegado abajo.
     - En claro y oscuro los componentes usan el color principal del sitio y no cambia ningún comportamiento, id, `aria-*` ni rejilla propia.
 
+- **RF-38 Portada compacta y búsqueda única**: la portada deja de mostrar la sección «Catálogos» con tarjetas y la búsqueda vive únicamente en el navbar.
+  - La portada ya no muestra la sección «Catálogos» con tarjetas; esas tarjetas pasan a la página `#/catalogos` (título «Catálogos», una tarjeta por catálogo con icono, nombre y, si hay conteo, «N productos», cada una enlaza a `#/c/<id>`), accesible desde el enlace «Catálogos» del navbar y del menú móvil.
+  - La barra de fichas de catálogo (Todos y un enlace por catálogo) debajo del navbar se conserva.
+  - El encabezado de la portada es compacto: título de 1.4rem (1.2rem en móvil), subtítulo de 0.95rem y relleno reducido; no ocupa más de unos 120 px de alto en escritorio.
+  - Hay UNA sola barra de búsqueda, en el navbar: selector de tipo, campo, botón de buscar y botón Filtros con contador. En móvil, el botón de búsqueda del navbar despliega esa misma barra debajo; no existe ninguna otra barra de búsqueda en la página.
+  - Buscar o aplicar filtros desde cualquier ruta (detalle, catálogos) lleva a la lista (`#/` o `#/c/<id>` si hay catálogo elegido) con los filtros aplicados.
+  - El encabezado de la lista muestra el nombre del catálogo activo o «Todos los productos»; se elimina el enlace «Ver todo →».
+  - Criterios:
+    - Dada la portada `#/`, entonces no aparece la sección «Catálogos» ni ninguna barra de búsqueda dentro de la página; el encabezado compacto (`.ef-hero`) muestra título de 1.4rem y subtítulo de 0.95rem.
+    - Dada la ruta `#/catalogos`, entonces aparece el título «Catálogos» con una tarjeta por catálogo (icono, nombre y, si hay conteo conocido, «N productos»), cada una enlazando a `#/c/<id>`; el enlace «Catálogos» del navbar y del menú móvil lleva a esa ruta.
+    - Dado el `index.html`, entonces hay exactamente un `#searchPanel` y una única barra de búsqueda (selector de tipo, campo, botón Buscar y Filtros con contador) montada una sola vez en `#searchSlot`; en móvil el botón de búsqueda despliega esa misma barra debajo del navbar.
+    - Dado el detalle o la página de catálogos, cuando se busca o se aplican filtros, entonces se navega a la lista (`#/` o `#/c/<id>` si hay catálogo elegido) con los filtros aplicados, sin perder el foco al escribir.
+    - Dada la lista, entonces su encabezado muestra el nombre del catálogo activo o «Todos los productos» y no aparece el enlace «Ver todo →»; la barra de fichas de catálogo debajo del navbar se conserva.
+
 ## Criterios de aceptación
 - Dado un visitante sin sesión, cuando consulta `products_private`, entonces Firestore rechaza la lectura (RF-06).
 - Dado el conjunto de reglas de `firestore.rules`, cuando se ejecutan `tests/rules/firestore.rules.test.js` con el emulador (`npm run test:rules`), entonces el visitante y un usuario autenticado no admin solo leen el catálogo público y no escriben nada salvo crear reservas válidas (RF-29), el admin lee y escribe todas las colecciones, y una colección desconocida niega lectura y escritura a todos; el visitante tampoco puede listar `products_private` con una consulta (RF-06, ADR 0010).

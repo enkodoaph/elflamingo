@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summaryHTML, detailHTML, listHTML, catalogNavHTML, homeHTML, catalogPageHTML, searchBarHTML, filterDialogHTML, socialsHTML, loadMoreHTML, drawerHTML, catalogSummaryHTML, salesReportHTML, salesRowHTML, reservationsHTML, reservationRowHTML, newReservationsBadgeHTML, topViewedHTML } from "../public/js/views.js";
+import { summaryHTML, detailHTML, listHTML, catalogNavHTML, homeHTML, catalogPageHTML, catalogsPageHTML, searchBarHTML, filterDialogHTML, socialsHTML, loadMoreHTML, drawerHTML, catalogSummaryHTML, salesReportHTML, salesRowHTML, reservationsHTML, reservationRowHTML, newReservationsBadgeHTML, topViewedHTML } from "../public/js/views.js";
 import { summarizeSales } from "../public/js/sales.js";
 import { summarize, summarizeByCatalog, investmentShares } from "../public/js/stats.js";
 import { resolveCatalogs } from "../public/js/catalogs.js";
@@ -333,23 +333,77 @@ test("catalogNavHTML normaliza iconos inválidos y escapa nombres", () => {
   assert.ok(html.includes('<i class="fi fi-rr-box" aria-hidden="true"></i>'), "icono inválido → fi-rr-box");
 });
 
-test("homeHTML muestra Catálogos con conteos y Todos los productos", () => {
+test("homeHTML muestra Todos los productos y el grid, sin la sección Catálogos (RF-38)", () => {
   const html = homeHTML(CATALOGS, CATALOG_PRODUCTS);
-  assert.ok(html.includes("Catálogos"), "sección Catálogos");
+  assert.ok(!html.includes('id="catalogsTitle"'), "sin sección Catálogos");
+  assert.ok(!html.includes("catalog-card"), "sin tarjetas de catálogo");
+  assert.ok(!html.includes("data-catalog-count"), "sin conteos de tarjetas");
+  assert.ok(!html.includes("Ver todo"), "sin enlace Ver todo");
   assert.ok(html.includes("Todos los productos"), "sección Todos los productos");
-  assert.ok(html.includes("Juguetes"), "tarjeta Juguetes");
-  assert.ok(html.includes("Perfumes"), "tarjeta Perfumes");
-  assert.ok(html.includes("2 productos"), "juguetes cuenta el producto sin catalogId");
-  assert.ok(html.includes("1 productos"), "perfumes cuenta solo su producto");
   for (const name of ["Osito", "Perfume floral", "Producto viejo"]) {
     assert.ok(html.includes(name), `grid incluye ${name}`);
   }
 });
 
+test("RF-38 homeHTML y catalogPageHTML no contienen ninguna barra de búsqueda", () => {
+  for (const html of [
+    homeHTML(CATALOGS, CATALOG_PRODUCTS, { filters: { ...DEFAULT_FILTERS, catalogId: "perfumes" } }),
+    catalogPageHTML(CATALOGS[1], [CATALOG_PRODUCTS[1]]),
+  ]) {
+    assert.ok(!html.includes('id="filtersBar"'), "sin barra de búsqueda");
+    assert.ok(!html.includes('id="filterQ"'), "sin campo de búsqueda");
+    assert.ok(!html.includes('id="filterCatalog"'), "sin selector de tipo");
+    assert.ok(!html.includes('id="openFilters"'), "sin botón Filtros en la página");
+    assert.ok(!html.includes('id="filters"'), "sin diálogo duplicado en la página");
+  }
+});
+
+test("RF-38 homeHTML: el encabezado muestra el catálogo activo o Todos los productos", () => {
+  assert.ok(homeHTML(CATALOGS, CATALOG_PRODUCTS).includes("Todos los productos"), "sin catálogo elegido");
+  assert.ok(homeHTML(CATALOGS, CATALOG_PRODUCTS, { filters: { ...DEFAULT_FILTERS, catalogId: "" } }).includes("Todos los productos"), "Todos explícito");
+  const conCatalogo = homeHTML(CATALOGS, CATALOG_PRODUCTS, { filters: { ...DEFAULT_FILTERS, catalogId: "perfumes" } });
+  assert.ok(conCatalogo.includes("Perfumes"), "nombre del catálogo activo");
+  assert.ok(!conCatalogo.includes("Todos los productos"), "sin Todos con catálogo activo");
+});
+
+test("RF-38 catalogsPageHTML: título Catálogos y una tarjeta por catálogo con icono, nombre, conteo y enlace", () => {
+  const html = catalogsPageHTML(CATALOGS, { juguetes: 2, perfumes: 1 });
+  assert.ok(html.includes("Catálogos"), "título Catálogos");
+  assert.ok(html.includes('href="#/c/juguetes"'), "enlace Juguetes");
+  assert.ok(html.includes('href="#/c/perfumes"'), "enlace Perfumes");
+  assert.ok(html.includes("Juguetes") && html.includes("Perfumes"), "nombres");
+  assert.ok(html.includes('<i class="fi fi-rr-box" aria-hidden="true"></i>'), "icono Juguetes");
+  assert.ok(html.includes('<i class="fi fi-br-star" aria-hidden="true"></i>'), "icono Perfumes");
+  assert.ok(html.includes("2 productos"), "conteo juguetes");
+  assert.ok(html.includes("1 productos"), "conteo perfumes");
+  assert.ok(html.includes("catalog-card"), "tarjeta de catálogo reutilizada");
+});
+
+test("RF-38 catalogsPageHTML con conteos desconocidos los omite y tolera la ausencia", () => {
+  const html = catalogsPageHTML(CATALOGS, { juguetes: null });
+  assert.ok(!html.includes("2 productos"), "no pinta el conteo de juguetes");
+  assert.ok(!html.includes("1 productos"), "no pinta el conteo de perfumes");
+  assert.ok(html.includes("Juguetes"), "la tarjeta sigue");
+  assert.ok(html.includes("Perfumes"), "la otra tarjeta sigue");
+  assert.match(html, /data-catalog-count="juguetes"[^>]*hidden/, "conteo oculto");
+  const sinCounts = catalogsPageHTML(CATALOGS);
+  assert.ok(!/\d+ productos/.test(sinCounts), "sin conteos si no se pasan");
+  assert.ok(sinCounts.includes("Catálogos"), "título sin conteos");
+});
+
+test("RF-38 catalogsPageHTML escapa nombres e iconos", () => {
+  const html = catalogsPageHTML([{ id: "x", name: "<b>Cat</b>", icon: 'x" onclick="alert(1)' }], { x: 3 });
+  assert.ok(html.includes("&lt;b&gt;Cat&lt;/b&gt;"), "nombre escapado");
+  assert.ok(!html.includes("<b>Cat</b>"), "sin HTML del catálogo");
+  assert.ok(!html.includes('onclick="alert(1)"'), "el icono no rompe atributos");
+  assert.ok(html.includes('<i class="fi fi-rr-box" aria-hidden="true"></i>'), "icono inválido → fi-rr-box");
+});
+
 test("homeHTML escapa nombres de catálogo y producto", () => {
   const html = homeHTML(
     [{ id: "x", name: "<b>Cat</b>", icon: "fi-rr-box", order: 1 }],
-    [P("p1", "<script>alert(1)</script>", "x")]
+    [P("p1", "<script>alert(1)</script>", "x")],
+    { filters: { ...DEFAULT_FILTERS, catalogId: "x" } }
   );
   assert.ok(html.includes("&lt;b&gt;Cat&lt;/b&gt;"), "nombre de catálogo escapado");
   assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"), "nombre de producto escapado");
@@ -409,17 +463,21 @@ test("loadMoreHTML sin productos no pinta nada", () => {
   assert.equal(loadMoreHTML(), "");
 });
 
-test("homeHTML con conteos desconocidos omite «N productos»", () => {
-  const html = homeHTML(CATALOGS, CATALOG_PRODUCTS, { counts: { juguetes: null } });
+test("RF-38 catalogsPageHTML con conteos desconocidos omite «N productos» (antes homeHTML)", () => {
+  const html = catalogsPageHTML(CATALOGS, { juguetes: null });
   assert.ok(!html.includes("2 productos"), "no pinta el conteo de juguetes");
   assert.ok(!html.includes("1 productos"), "no pinta el conteo de perfumes");
   assert.ok(html.includes("Juguetes"), "la tarjeta sigue");
   assert.ok(html.includes("Perfumes"), "la otra tarjeta sigue");
   assert.match(html, /data-catalog-count="juguetes"[^>]*hidden/, "conteo oculto");
+  // homeHTML sigue tolerando el parámetro counts aunque ya no pinta tarjetas.
+  const home = homeHTML(CATALOGS, CATALOG_PRODUCTS, { counts: { juguetes: null } });
+  assert.ok(!home.includes("data-catalog-count"), "home sin conteos de tarjetas");
+  assert.ok(home.includes("Osito"), "home sigue con el grid");
 });
 
-test("homeHTML usa los conteos recibidos", () => {
-  const html = homeHTML(CATALOGS, CATALOG_PRODUCTS, { counts: { juguetes: 7, perfumes: 3 } });
+test("RF-38 catalogsPageHTML usa los conteos recibidos (antes homeHTML)", () => {
+  const html = catalogsPageHTML(CATALOGS, { juguetes: 7, perfumes: 3 });
   assert.ok(html.includes("7 productos"));
   assert.ok(html.includes("3 productos"));
   assert.ok(!html.includes("2 productos"), "no usa el conteo de la lista cargada");
@@ -596,6 +654,8 @@ test("socialsHTML con lista vacía o no array devuelve cadena vacía", () => {
 
 test("drawerHTML sin sesión enlaza a Admin y no muestra Panel", () => {
   const html = drawerHTML({ user: null, socials: [] });
+  assert.ok(html.includes('href="#/catalogos"'), "enlace Catálogos en el menú móvil (RF-38)");
+  assert.ok(html.includes("Catálogos"), "texto Catálogos en el menú móvil (RF-38)");
   assert.ok(html.includes('href="#/admin"'), "enlace al panel");
   assert.ok(html.includes("Admin"), "texto Admin");
   assert.ok(!html.includes(">Panel<"), "sin Panel sin sesión");
@@ -1108,11 +1168,13 @@ test("RF-36 botón Ver más productos con btn-block y spinner dentro mientras ca
   assert.ok(cargando.includes("sr-only"), "texto accesible sr-only");
 });
 
-test("RF-36 portada: jumbotron, nav-pills y tarjetas de catálogo como card con fondos pastel", () => {
+test("RF-36 portada: nav-pills y tarjetas de catálogo como card con fondos pastel (hero pasa a .ef-hero en RF-38)", () => {
   const html = homeHTML(CATALOGS, CATALOG_PRODUCTS, { siteText: "Texto del sitio" });
-  assert.ok(html.includes("jumbotron"), "jumbotron");
+  assert.ok(html.includes("ef-hero"), "hero compacto .ef-hero (RF-38)");
+  assert.ok(!html.includes("jumbotron"), "sin jumbotron (RF-38)");
   assert.ok(html.includes("Texto del sitio"), "texto del sitio si existe");
-  assert.ok(html.includes("card catalog-card p1") || html.includes("catalog-card card p1") || (html.includes("card") && html.includes("p1")), "tarjeta de catálogo como card conservando p1");
+  const cards = catalogsPageHTML(CATALOGS, { juguetes: 2, perfumes: 1 });
+  assert.ok(cards.includes("card catalog-card p1") || cards.includes("catalog-card card p1") || (cards.includes("card") && cards.includes("p1")), "tarjeta de catálogo como card conservando p1");
   const nav = catalogNavHTML(CATALOGS, null);
   assert.ok(nav.includes("nav nav-pills") || (nav.includes("nav-pills") && nav.includes("nav-link")), "nav-pills con nav-link");
 });

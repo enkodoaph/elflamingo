@@ -213,5 +213,12 @@
 - [x] T199 `alerts.js` + CSS: las cuatro variantes del modal con encabezado de color por tipo desde el puente de tema (icono, título y `close`), botones del pie `btn-primary`/`btn-outline-secondary`/`btn-danger` y, en móvil, botones a ancho completo con el modal pegado abajo; eliminar de `styles.css` solo los estilos propios duplicados por Bootstrap y reportar las líneas eliminadas (RF-37)
 - [x] T200 Actualizar las pruebas que leen código como texto y esperan clases viejas cambiando solo la clase esperada (sin borrar comprobaciones), listar cuáles se cambiaron, verificar `tests/ids.test.js` y ejecutar `npm test` completo sin commit (RF-37)
 
+- [x] T201 RF-38 «Portada compacta y búsqueda única» en spec y plan (sin sección «Catálogos» en la portada, página `#/catalogos`, hero compacto, una sola barra en el navbar y encabezado de lista sin «Ver todo →») (RF-38)
+- [x] T202 `router.js`: `#/catalogos` → `{ name: "catalogs" }`; prueba en `tests/router.test.js` sin borrar comprobaciones (RF-38)
+- [x] T203 `views.js`: `catalogsPageHTML(catalogs, counts)` reutilizando la tarjeta de catálogo; `homeHTML` y `catalogPageHTML` sin sección de tarjetas, sin «Ver todo →» y sin barra interna; hero `.ef-hero`; pruebas de RF-38 en `tests/views.test.js` (RF-38)
+- [x] T204 `index.html`: navbar con marca, «Catálogos», Admin/Panel, `#searchPanel` único con `#searchSlot` y configuración; menú móvil con «Catálogos» (RF-38)
+- [x] T205 `app.js`: barra montada una sola vez en `#searchSlot`, actualización sin repintar al escribir, navegación a la lista desde cualquier ruta y ruta `catalogs` con conteos en segundo plano (RF-38)
+- [x] T206 `styles.css`: `.ef-hero` compacto, búsqueda del navbar creciendo, fichas con desplazamiento en móvil y eliminación de reglas sin uso; actualizar pruebas dependientes, `tests/ids.test.js` y ejecutar `npm test` completo sin commit (RF-38)
+
 > Nota: el encargo pedía T52–T54, pero esos números ya están ocupados por las tareas de iconos (T52–T54); las tareas nuevas usan los siguientes números libres.
 

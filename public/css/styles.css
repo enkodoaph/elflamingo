@@ -82,7 +82,7 @@ img{max-width:100%}
 
 /* Foco visible (RF-15): siempre con --blue. */
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.searchbox :focus-visible{outline:none}
+.filters-bar :focus-visible{outline:none}
 
 /* ---------- Barra superior ---------- */
 .top{
@@ -91,12 +91,12 @@ img{max-width:100%}
   padding:.85rem clamp(1rem,4vw,2.5rem) 1rem;
   box-shadow:0 1px 0 rgba(255,255,255,.06);
 }
-.topbar{display:flex;align-items:center;gap:1.5rem;max-width:72rem;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:1rem;max-width:72rem;margin:0 auto}
 .brand{
   font-weight:800;font-size:clamp(1.1rem,2vw,1.35rem);
   letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--on-navy, #fff);
 }
-.topnav{margin-left:auto;display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
+.topnav{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;flex:none}
 .top-link{
   display:inline-flex;align-items:center;gap:.45rem;
   color:var(--on-navy, #fff);text-decoration:none;font-weight:600;font-size:.92rem;opacity:.92;
@@ -122,50 +122,22 @@ img{max-width:100%}
 .icon-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55)}
 .icon-btn .fi{font-size:1.2rem}
 
-/* ---------- Buscador grande ---------- */
-.search-shell{display:flex;align-items:stretch;gap:.7rem;max-width:72rem;margin:.9rem auto 0}
-.searchbox{
-  flex:1;display:flex;align-items:center;min-height:3.35rem;
-  padding:0 .95rem;background:var(--field);
-  border:1px solid transparent;border-radius:14px;min-width:0;
-}
-.searchbox:focus-within{outline:3px solid var(--blue);outline-offset:2px}
-.search-type{
-  flex:none;max-width:9.5rem;padding:.5rem .2rem;
-  border:0;background:transparent;color:var(--ink);
-  font:inherit;font-weight:600;cursor:pointer;
-}
-.search-divider{flex:none;width:1px;height:1.7rem;background:var(--line);margin:0 .85rem}
-#search{
-  flex:1;min-width:0;padding:.85rem 0;border:0;background:transparent;
-  color:var(--ink);font:inherit;font-size:1rem;
-}
-#search:focus{outline:none}
-.search-icon{flex:none;color:var(--mute);font-size:1.2rem}
-.filters-btn{
-  display:inline-flex;align-items:center;gap:.5rem;flex:none;
-  padding:0 1.1rem;cursor:pointer;
-  border:1px solid var(--line);border-radius:14px;
-  background:var(--bg);color:var(--ink);font:inherit;font-weight:600;
-}
-.filters-btn:hover{border-color:var(--blue);color:var(--blue)}
-.filter-badge,.filter-count{
+/* ---------- Buscador único en el navbar (RF-38) ---------- */
+#searchPanel{flex:1 1 auto;min-width:0}
+#searchSlot{min-width:0}
+.filter-count{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:1.35rem;height:1.35rem;padding:0 .35rem;
+  min-width:1.35rem;height:1.35rem;padding:0 .35rem;margin-left:.35rem;
   border-radius:999px;background:var(--blue, #2f6bff);color:var(--on-blue, #fff);
   font-size:.75rem;font-weight:700;line-height:1;
 }
-.top.no-search .search-shell{display:none}
 
 /* ---------- Barra y panel de filtros (RF-14) ---------- */
 .filters-bar{
-  display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem;
-  background:var(--surface);border:1px solid var(--line);
-  border-radius:20px;padding:1rem 1.15rem;margin:0 0 1.2rem;
+  display:flex;align-items:stretch;gap:.6rem;margin:0;min-width:0;
 }
-.filter-field{display:flex;flex-direction:column;gap:.25rem;min-width:9rem}
-.filter-field.filter-grow{flex:1;min-width:12rem}
-.filter-field label{font-size:.8rem;font-weight:600;color:var(--mute);margin:0}
+.filter-field{min-width:0}
+.filter-field.filter-grow{flex:1;min-width:10rem}
 .filters-bar .btn{flex:none}
 .filters-empty{text-align:center;margin:-.4rem 0 1.2rem}
 #filters{
@@ -181,12 +153,13 @@ img{max-width:100%}
 
 /* ---------- Contenido ---------- */
 main{padding:1.8rem clamp(1rem,4vw,2.5rem) 4rem;max-width:72rem;margin:auto}
-.hero{margin:0 0 2.2rem}
-.hero-title{
-  margin:0;font-size:clamp(2rem,5vw,3.4rem);font-weight:800;
-  line-height:1.05;letter-spacing:-.03em;
+.ef-hero{margin:0 0 1.1rem;padding:.75rem 1rem;max-height:120px}
+.ef-hero .hero-title{
+  margin:0;font-size:1.4rem;font-weight:800;
+  line-height:1.15;letter-spacing:-.02em;
 }
-.hero-sub{margin:.7rem 0 0;color:var(--mute);font-size:clamp(.98rem,1.6vw,1.12rem)}
+.ef-hero .hero-sub{margin:.3rem 0 0;color:var(--mute);font-size:.95rem}
+.ef-hero .hero-text{margin:.3rem 0 0;color:var(--mute);font-size:.95rem}
 
 .catalog-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.8rem}
 .catalog-link{
@@ -201,10 +174,6 @@ main{padding:1.8rem clamp(1rem,4vw,2.5rem) 4rem;max-width:72rem;margin:auto}
 
 .catalog-section{margin:0 0 2.4rem}
 .catalog-section h2,.catalog-page h1{margin:0 0 1rem;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800;letter-spacing:-.02em}
-.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.see-all{color:var(--green);font-weight:700;text-decoration:none;font-size:.92rem;white-space:nowrap}
-.see-all:hover{text-decoration:underline}
-
 .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem}
 .catalog-card{
   display:flex;flex-direction:column;text-decoration:none;color:var(--ink);
@@ -643,17 +612,24 @@ fieldset.theme-group legend{font-weight:600;padding:0 .4rem}
 @media(max-width:760px){
   /* RF-20: encabezado compacto con marca, búsqueda y menú. */
   .top{padding:calc(.65rem + env(safe-area-inset-top)) 1rem .7rem}
-  .topbar{gap:.6rem;flex-wrap:nowrap;align-items:center}
+  .topbar{gap:.6rem;flex-wrap:wrap;align-items:center}
   .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .topnav{display:none}
+  .settings-btn{margin-left:auto}
   .top-actions{display:flex}
-  .search-shell{flex-wrap:wrap;margin-top:.65rem}
-  .search-shell.search-collapsed{display:none}
-  .searchbox{flex-basis:100%}
-  .filters-btn{width:100%;justify-content:center;padding:.75rem 1rem}
-  .filters-bar{align-items:stretch}
-  .filters-bar .btn{flex:1}
-  .filter-field,.filter-field.filter-grow{min-width:100%}
+  #searchPanel{flex-basis:100%;order:10}
+  #searchPanel.search-collapsed{display:none}
+  .filters-bar{flex-wrap:wrap;align-items:stretch}
+  .filters-bar #openFilters{width:100%;justify-content:center;padding:.75rem 1rem}
+  .filter-field.filter-grow{flex:1;min-width:0}
+  .ef-hero{padding:.6rem .75rem;margin-bottom:.9rem}
+  .ef-hero .hero-title{font-size:1.2rem}
+  .ef-hero .hero-sub,.ef-hero .hero-text{font-size:.95rem}
+  .catalog-nav{
+    display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding-bottom:.45rem;-webkit-overflow-scrolling:touch;
+  }
+  .catalog-nav .catalog-link{flex:0 0 auto;scroll-snap-align:start}
 
   /* Fichas de catálogo con desplazamiento horizontal y scroll-snap. */
   .catalog-grid{
@@ -688,10 +664,10 @@ fieldset.theme-group legend{font-weight:600;padding:0 .4rem}
 
   /* Formularios legibles en iOS: los campos usan 16 px. */
   input:not([type=file]):not([type=radio]),select,textarea,
-  #search,.search-type,.filters-bar select,.filters-bar input{font-size:16px}
+  .filters-bar select,.filters-bar input{font-size:16px}
 
   /* Blancos táctiles de al menos 44 × 44 px. */
-  .btn,.icon-btn,.filters-btn,.settings-btn,.catalog-link,.top-link,
+  .btn,.icon-btn,.settings-btn,.catalog-link,.top-link,
   .drawer-link,.drawer-socials a,.footer-socials a,.admin-tab,.thumbs button,.adm{
     min-height:44px;min-width:44px;
   }
