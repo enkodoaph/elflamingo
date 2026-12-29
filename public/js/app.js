@@ -1,7 +1,7 @@
 import { auth, authM } from "./firebase.js";
 import * as store from "./store.js";
 import { parseRoute } from "./router.js";
-import { detailHTML, catalogNavHTML, homeHTML, catalogPageHTML, socialsHTML, drawerHTML, newReservationsBadgeHTML, topViewedHTML } from "./views.js";
+import { detailHTML, catalogNavHTML, homeHTML, catalogPageHTML, catalogsPageHTML, searchBarHTML, filterDialogHTML, socialsHTML, drawerHTML, newReservationsBadgeHTML, topViewedHTML } from "./views.js";
 import { escapeHtml as h } from "./format.js";
 import { APP } from "./config.js";
 import { describeError } from "./errors.js";
@@ -46,6 +46,10 @@ const snapshotRefreshes = new Map();
 let detailToken = 0;
 // RF-20: solo decide el estado inicial del buscador plegable; el resto lo resuelve CSS.
 const narrowScreen = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 760px)") : null;
+/* RF-38: la barra de búsqueda del navbar se monta una sola vez y los
+ * diálogos/filtros globales viven fuera de las páginas. */
+let searchMounted = false;
+let searchCatalogKey = null;
 
 /* RF-20: helpers del encabezado móvil. */
 function searchToggleVisible() {
@@ -66,6 +70,146 @@ function scrollToResults() {
   if (target) target.scrollIntoView({ block: "start" });
 }
 
+/* RF-38: hash de la lista según el catálogo elegido en los filtros. */
+function listHashForFilters() {
+  return filters.catalogId ? `#/c/${encodeURIComponent(filters.catalogId)}` : "#/";
+}
+
+/* RF-38: buscar o aplicar filtros desde cualquier ruta lleva a la lista. */
+async function goToList() {
+  const mobile = searchToggleVisible();
+  collapseSearchPanel();
+  const hash = listHashForFilters();
+  let rendered = false;
+  if (location.hash === hash) {
+    await render();
+    rendered = true;
+  } else {
+    location.hash = hash; // hashchange vuelve a renderizar en la lista
+  }
+  if (mobile && rendered) scrollToResults();
+}
+
+/* RF-38: actualiza la barra única sin repintarla: valor del campo (sin tocar
+ * el campo enfocado al escribir, para no perder el foco), tipo elegido y
+ * contador de filtros activos. */
+function updateSearchBar(catalogs, displayFilters = filters) {
+  const list = Array.isArray(catalogs) ? catalogs : (catalogsCache ?? []);
+  const qInput = document.getElementById("filterQ");
+  if (qInput && document.activeElement !== qInput) qInput.value = filters.q ?? "";
+  const select = document.getElementById("filterCatalog");
+  if (select) {
+    const key = list.map((c) => c.id).join("|");
+    if (key !== searchCatalogKey) {
+      searchCatalogKey = key;
+      select.replaceChildren();
+      const allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "Todos";
+      select.append(allOpt);
+      for (const c of list) {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        select.append(opt);
+      }
+    }
+    select.value = displayFilters?.catalogId ?? "";
+  }
+  const count = activeFilterCount(filters);
+  const btn = document.getElementById("openFilters");
+  if (btn) {
+    let badge = btn.querySelector(".filter-count");
+    if (count > 0) {
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "badge badge-light filter-count";
+        btn.append(badge);
+      }
+      badge.textContent = String(count);
+      badge.setAttribute("aria-label", `${count} filtros activos`);
+    } else {
+      badge?.remove();
+    }
+  }
+}
+
+function syncFilterDialog() {
+  const num = (n) => (typeof n === "number" && Number.isFinite(n) ? String(n) : "");
+  const minPrice = document.getElementById("minPrice");
+  const maxPrice = document.getElementById("maxPrice");
+  const sort = document.getElementById("sort");
+  const hideSold = document.getElementById("hideSold");
+  if (minPrice) minPrice.value = num(filters.minPrice);
+  if (maxPrice) maxPrice.value = num(filters.maxPrice);
+  if (sort) sort.value = filters.sort ?? "recent";
+  if (hideSold) hideSold.checked = Boolean(filters.hideSold);
+}
+
+/* RF-38: eventos de la barra única y del diálogo global, enlazados una vez. */
+function bindSearchBarOnce() {
+  const bar = document.getElementById("filtersBar");
+  const dialog = document.getElementById("filters");
+  if (!bar || !dialog) return;
+  const qInput = document.getElementById("filterQ");
+  const catalogSelect = document.getElementById("filterCatalog");
+
+  bar.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    filters = { ...filters, q: qInput.value, catalogId: catalogSelect.value };
+    await goToList();
+  });
+
+  catalogSelect?.addEventListener("change", async () => {
+    filters = { ...filters, catalogId: catalogSelect.value };
+    await goToList();
+  });
+
+  document.getElementById("openFilters")?.addEventListener("click", () => {
+    syncFilterDialog();
+    dialog.showModal();
+  });
+  document.getElementById("closeFilters")?.addEventListener("click", () => dialog.close());
+
+  document.getElementById("clearFilters")?.addEventListener("click", () => {
+    document.getElementById("minPrice").value = "";
+    document.getElementById("maxPrice").value = "";
+    document.getElementById("sort").value = "recent";
+    document.getElementById("hideSold").checked = false;
+  });
+
+  document.getElementById("applyFilters")?.addEventListener("click", async () => {
+    filters = {
+      ...filters,
+      catalogId: catalogSelect?.value ?? filters.catalogId,
+      minPrice: parseFilterNumber(document.getElementById("minPrice").value),
+      maxPrice: parseFilterNumber(document.getElementById("maxPrice").value),
+      sort: document.getElementById("sort").value,
+      hideSold: document.getElementById("hideSold").checked,
+    };
+    dialog.close();
+    await goToList();
+  });
+}
+
+/* RF-38: monta la barra de búsqueda UNA sola vez en #searchSlot (con el
+ * diálogo de filtros global junto al encabezado). */
+function ensureSearchBar(catalogs, displayFilters) {
+  const slot = document.getElementById("searchSlot");
+  if (!slot) return;
+  if (searchMounted) {
+    updateSearchBar(catalogs, displayFilters);
+    return;
+  }
+  const list = Array.isArray(catalogs) ? catalogs : (catalogsCache ?? []);
+  slot.innerHTML = searchBarHTML(list, filters);
+  document.querySelector(".top")?.insertAdjacentHTML("beforeend", filterDialogHTML(filters));
+  searchMounted = true;
+  searchCatalogKey = list.map((c) => c.id).join("|");
+  bindSearchBarOnce();
+  updateSearchBar(list, displayFilters);
+}
+
 function openDrawer() {
   const drawer = document.getElementById("drawer");
   const body = document.getElementById("drawerBody");
@@ -82,6 +226,7 @@ function closeDrawer() {
 }
 
 function initHeader() {
+  ensureSearchBar();
   const panel = document.getElementById("searchPanel");
   const toggle = document.getElementById("searchToggle");
   if (panel && toggle) {
@@ -91,7 +236,7 @@ function initHeader() {
     toggle.addEventListener("click", () => {
       const isCollapsed = panel.classList.toggle("search-collapsed");
       toggle.setAttribute("aria-expanded", String(!isCollapsed));
-      if (!isCollapsed) document.getElementById("search")?.focus();
+      if (!isCollapsed) document.getElementById("filterQ")?.focus();
     });
   }
 
@@ -114,20 +259,6 @@ function initHeader() {
     });
     drawer.addEventListener("cancel", () => menuBtn.setAttribute("aria-expanded", "false"));
     drawer.addEventListener("close", () => menuBtn.setAttribute("aria-expanded", "false"));
-  }
-
-  // El buscador del encabezado aplica el texto y, en móvil, se pliega al enviar.
-  const headerSearch = document.getElementById("search");
-  if (headerSearch) {
-    headerSearch.addEventListener("keydown", async (e) => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      filters = { ...filters, q: headerSearch.value };
-      const mobile = searchToggleVisible();
-      collapseSearchPanel();
-      await render();
-      if (mobile) scrollToResults();
-    });
   }
 }
 
@@ -339,7 +470,7 @@ async function loadTopViewed() {
 
 function paintTopViewed() {
   if (!canShowTopViewed()) return;
-  const anchor = $app.querySelectorAll(".catalog-section")[1] ?? $app.querySelector(".grid");
+  const anchor = $app.querySelector(".catalog-section") ?? $app.querySelector(".grid");
   if (!anchor) return;
   const slot = document.createElement("div");
   slot.className = "top-viewed-slot";
@@ -445,9 +576,9 @@ async function render() {
         }
       }
       if (!catalogs) catalogs = await loadCatalogs();
-      if (r.name === "list") loadCounts(catalogs);
       const effective = effectiveCatalogId(filters, catalogs);
       const viewFilters = { ...filters, catalogId: effective };
+      ensureSearchBar(catalogs, viewFilters);
       let items = [], paging = null, total = null;
       let full = forceFullLoad || needsFullLoad(filters);
 
@@ -500,8 +631,14 @@ async function render() {
           : '<p class="alert alert-warning" role="alert">Catálogo no encontrado. <a href="#/">Ir al catálogo</a></p>');
         if (!catalog) return;
       }
-      bindFilters({ catalogs, route: r.name });
+      bindPageFilters({ route: r.name });
       bindPaging({ effective, full, viewFilters });
+    } else if (r.name === "catalogs") {
+      const catalogs = await loadCatalogs();
+      loadCounts(catalogs);
+      $app.innerHTML = catalogsPageHTML(catalogs, countsSnapshot(catalogs));
+      paintCounts();
+      ensureSearchBar(catalogs);
     } else if (r.name === "detail") await showDetail(r.id);
     else if (r.name === "admin") await showAdmin({
       user,
@@ -522,58 +659,14 @@ async function render() {
   }
 }
 
-/* RF-14: eventos de la barra y el panel de filtros. Filtrar usa la caché. */
-function bindFilters({ catalogs, route }) {
-  const bar = document.getElementById("filtersBar");
+/* RF-38: por página solo quedan «Limpiar filtros» del estado vacío y la
+ * barra de fichas; la barra y el diálogo viven una vez en el navbar. */
+function bindPageFilters({ route }) {
   const dialog = document.getElementById("filters");
-  if (!bar || !dialog) return;
-
-  const qInput = document.getElementById("filterQ");
-  const catalogSelect = document.getElementById("filterCatalog");
-
-  bar.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    filters = { ...filters, q: qInput.value };
-    // RF-20: en móvil se cierra el buscador y se lleva la vista a los resultados.
-    const mobile = searchToggleVisible();
-    collapseSearchPanel();
-    await render();
-    if (mobile) scrollToResults();
-  });
-
-  catalogSelect.addEventListener("change", () => {
-    const id = catalogSelect.value;
-    filters = { ...filters, catalogId: id };
-    const next = id ? `#/c/${encodeURIComponent(id)}` : "#/";
-    if (location.hash === next) render();
-    else location.hash = next;
-  });
-
-  document.getElementById("openFilters")?.addEventListener("click", () => dialog.showModal());
-  document.getElementById("closeFilters")?.addEventListener("click", () => dialog.close());
-
-  document.getElementById("clearFilters")?.addEventListener("click", () => {
-    document.getElementById("minPrice").value = "";
-    document.getElementById("maxPrice").value = "";
-    document.getElementById("sort").value = "recent";
-    document.getElementById("hideSold").checked = false;
-  });
-
-  document.getElementById("applyFilters")?.addEventListener("click", () => {
-    filters = {
-      ...filters,
-      minPrice: parseFilterNumber(document.getElementById("minPrice").value),
-      maxPrice: parseFilterNumber(document.getElementById("maxPrice").value),
-      sort: document.getElementById("sort").value,
-      hideSold: document.getElementById("hideSold").checked,
-    };
-    dialog.close();
-    render();
-  });
-
   document.getElementById("clearFiltersEmpty")?.addEventListener("click", () => {
     filters = { ...DEFAULT_FILTERS };
-    dialog.close();
+    dialog?.close();
+    syncFilterDialog();
     if (route === "catalog") location.hash = "#/";
     else render();
   });
@@ -768,6 +861,7 @@ async function showDetail(id) {
     paintDetail(localProduct, snapshotCatalogs() ?? [], APP.whatsapp, { photosLoading: true });
   }
   const [p, catalogs] = await Promise.all([store.getProduct(id), loadCatalogs()]);
+  ensureSearchBar(catalogs);
   if (!detailCurrent()) return;
   if (!p) { $app.innerHTML = '<p class="alert alert-warning" role="alert">Este producto ya no existe. <a href="#/">Ver catálogo</a></p>'; return; }
   // RF-11: número de WhatsApp desde Firestore (site/contact); si falla, el de config.js

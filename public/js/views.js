@@ -102,51 +102,59 @@ export function loadMoreHTML({ loading = false, done = false, hasItems = false, 
   return wrap(`<button type="button" class="btn btn-outline-primary btn-block" id="loadMore"${disabled ? " disabled" : ""}>Ver más productos</button>`);
 }
 
-/* Portada (RF-13, RF-14, RF-15, RF-19): tarjetas de catálogos con conteo + productos. */
-export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, counts, paging, siteText = "", heroText = "", siteName = "", site = null } = {}) {
-  const list = Array.isArray(catalogs) ? catalogs : [];
-  const all = Array.isArray(products) ? products : [];
-  // counts desconocido: sin objeto se calcula de la lista cargada; con objeto,
-  // un valor no numérico significa «todavía no hay conteo» y se oculta.
-  const countFor = (c) => {
-    if (counts === undefined) return all.filter((p) => catalogOf(p) === c.id).length;
-    const value = counts?.[c.id];
-    return typeof value === "number" && Number.isFinite(value) ? value : null;
-  };
-  const cards = list.map((c, i) => {
-    const count = countFor(c);
-    // Fondo pastel rotativo --p1…--p5; el icono sale del catálogo (validado).
-    return `<a class="catalog-card card p${(i % 5) + 1}" href="#/c/${encodeURIComponent(c.id)}"><span class="card-body catalog-card-body">
+/* Tarjeta de catálogo (RF-38): fondo pastel rotativo --p1…--p5, icono
+ * validado por iconHTML y conteo solo si es numérico conocido. */
+function catalogCardHTML(c, i, count) {
+  return `<a class="catalog-card card p${(i % 5) + 1}" href="#/c/${encodeURIComponent(c.id)}"><span class="card-body catalog-card-body">
       ${iconHTML(c.icon)}
       <h3 class="card-title">${h(c.name)}</h3>
       <p class="catalog-card-count" data-catalog-count="${h(c.id)}"${count === null ? " hidden" : ""}>${count === null ? "" : h(`${count} productos`)}</p>
     </span></a>`;
-  }).join("");
+}
+
+/* Página de catálogos (RF-38): título «Catálogos» y una tarjeta por catálogo.
+ * `counts` desconocido (ausente, null o sin valor numérico) omite «N productos». */
+export function catalogsPageHTML(catalogs, counts) {
+  const list = Array.isArray(catalogs) ? catalogs : [];
+  const countFor = (c) => {
+    if (counts === undefined) return null;
+    const value = counts?.[c.id];
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  };
+  const cards = list.map((c, i) => catalogCardHTML(c, i, countFor(c))).join("");
+  return `<section class="catalog-section catalogs-page" aria-labelledby="catalogsTitle">
+    <h1 id="catalogsTitle">Catálogos</h1>
+    <div class="catalog-grid">${cards}</div>
+  </section>`;
+}
+
+/* Portada (RF-13, RF-14, RF-15, RF-19, RF-38): encabezado compacto + productos.
+ * Sin sección de tarjetas, sin «Ver todo →» y sin barra de búsqueda interna
+ * (la única barra vive en el navbar). `counts` se acepta y se tolera aunque
+ * ya no se pinte aquí. */
+export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, counts, paging, siteText = "", heroText = "", siteName = "", site = null } = {}) {
+  void counts;
+  const list = Array.isArray(catalogs) ? catalogs : [];
+  const all = Array.isArray(products) ? products : [];
   const items = filterProducts(all, filters);
   const empty = needsFullLoad(filters) || all.length
     ? "Ningún producto coincide con los filtros."
     : "Aún no hay productos en el catálogo.";
   const heroSiteText = [siteText, heroText, siteName, site?.footerText, site?.siteName].find((v) => typeof v === "string" && v.trim());
-  return `<section class="hero jumbotron" aria-labelledby="heroTitle">
-    <h1 id="heroTitle" class="hero-title display-4">Encuentra lo que buscas</h1>
-    <p class="hero-sub lead">Explora nuestros catálogos y descubre productos para ti.</p>
+  const activeId = filters?.catalogId ?? "";
+  const activeCatalog = activeId ? list.find((c) => c.id === activeId) : null;
+  const listTitle = activeCatalog?.name ?? "Todos los productos";
+  return `<section class="ef-hero" aria-labelledby="heroTitle">
+    <h1 id="heroTitle" class="hero-title">Encuentra lo que buscas</h1>
+    <p class="hero-sub">Explora nuestros catálogos y descubre productos para ti.</p>
     ${heroSiteText ? `<p class="hero-text">${h(heroSiteText)}</p>` : ""}
   </section>
-  <section class="catalog-section" aria-labelledby="catalogsTitle">
-    <h2 id="catalogsTitle">Catálogos</h2>
-    <div class="catalog-grid">${cards}</div>
-  </section>
   <section class="catalog-section" aria-labelledby="allProductsTitle">
-    <div class="section-head">
-      <h2 id="allProductsTitle">Todos los productos</h2>
-      <a class="see-all" href="#/">Ver todo →</a>
-    </div>
-    ${searchBarHTML(list, filters)}
+    <h2 id="allProductsTitle">${h(listTitle)}</h2>
     <p class="catalog-count" aria-live="polite">${h(String(items.length))} productos</p>
     ${items.length ? listHTML(items) : emptyResultsHTML(empty)}
     ${paging ? loadMoreHTML(paging) : ""}
-  </section>
-  ${filterDialogHTML(filters)}`;
+  </section>`;
 }
 
 /* Página de un catálogo (RF-13, RF-14, RF-19): nombre, filtros, conteo y grid.
@@ -166,14 +174,13 @@ export function catalogPageHTML(catalog, products = [], { filters = DEFAULT_FILT
   const countHTML = total === null
     ? ""
     : `<p class="catalog-count" aria-live="polite">${h(`${total} productos`)}</p>`;
+  void options;
   return `<section class="catalog-page" aria-labelledby="catalogTitle">
     <h1 id="catalogTitle">${h(name)}</h1>
-    ${searchBarHTML(options, filters)}
     ${countHTML}
     ${items.length ? listHTML(items) : emptyResultsHTML(empty)}
     ${paging ? loadMoreHTML(paging) : ""}
-  </section>
-  ${filterDialogHTML(filters)}`;
+  </section>`;
 }
 
 /* Tarjeta de producto compartida (listHTML y «Más vistos», RF-32).
@@ -287,6 +294,7 @@ export function drawerHTML({ user = null, socials = [] } = {}) {
   const session = Boolean(user);
   const links = socialsHTML(socials);
   return `<nav class="drawer-nav" aria-label="Menú del sitio">
+    <a class="drawer-link" href="#/catalogos">${iconHTML("fi-rr-apps")}${h("Catálogos")}</a>
     <a class="drawer-link" href="#/admin">${iconHTML("fi-rr-user")}${h(session ? "Panel" : "Admin")}</a>
     <button type="button" class="drawer-link" id="drawerSettings">${iconHTML("fi-rr-settings")}${h("Configuración")}</button>
   </nav>

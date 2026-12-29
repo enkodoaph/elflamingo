@@ -9,6 +9,7 @@ test("rutas conocidas", () => {
   assert.deepEqual(parseRoute("#/c/perfumes"), { name: "catalog", id: "perfumes" });
   assert.deepEqual(parseRoute("#/c/herramientas?x=1"), { name: "catalog", id: "herramientas" });
   assert.deepEqual(parseRoute("#/admin"), { name: "admin", tab: "resumen" });
+  assert.deepEqual(parseRoute("#/catalogos"), { name: "catalogs" });
 });
 
 test("pestañas del panel admin", () => {
