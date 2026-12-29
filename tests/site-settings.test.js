@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_SITE,
+  PALETTE_FLAMINGO,
   SITE_KEY,
   normalizeHex,
+  contrastRatio,
   readableTextColor,
   normalizeSocialUrl,
   detectNetwork,
@@ -33,9 +35,9 @@ test("DEFAULT_SITE tiene los valores predeterminados pedidos", () => {
   assert.deepEqual(DEFAULT_SITE, {
     siteName: "El Flamingo",
     footerText: "Desarrollado por Enkodo v1.0",
-    mainColor: "#2f6bff",
-    headerColor: "#0b1730",
-    footerColor: "#0b1730",
+    mainColor: "#c4405c",
+    headerColor: "#fff8f3",
+    footerColor: "#4a2530",
     socials: [],
     showTopViewed: true,
     showViewCounts: false,
@@ -63,6 +65,43 @@ test("normalizeHex devuelve '' para valores inválidos", () => {
     "12g", "##fff", "rgb(0,0,0)", "rgba(0,0,0,1)", null, undefined, 123, {}, [],
   ]) {
     assert.equal(normalizeHex(bad), "", `valor inválido: ${String(bad)}`);
+  }
+});
+
+/* ---------- contrastRatio (RF-39) ---------- */
+test("contrastRatio: blanco sobre negro es 21 y es simétrico", () => {
+  assert.ok(Math.abs(contrastRatio("#ffffff", "#000000") - 21) < 1e-9, "blanco/negro = 21");
+  assert.ok(Math.abs(contrastRatio("#000000", "#ffffff") - 21) < 1e-9, "simétrico");
+  assert.ok(Math.abs(contrastRatio("#fff", "#000") - 21) < 1e-9, "acepta #rgb");
+});
+
+test("contrastRatio: valores conocidos WCAG", () => {
+  // #777777 sobre blanco ≈ 4.48; #767676 sobre blanco ≈ 4.54 (mínimo AA habitual).
+  assert.ok(Math.abs(contrastRatio("#777777", "#ffffff") - 4.48) < 0.02, `#777777/blanco ${contrastRatio("#777777", "#ffffff")}`);
+  assert.ok(Math.abs(contrastRatio("#767676", "#ffffff") - 4.54) < 0.02, `#767676/blanco ${contrastRatio("#767676", "#ffffff")}`);
+  assert.equal(contrastRatio("#c4405c", "#c4405c"), 1, "mismo color = 1");
+  assert.equal(typeof contrastRatio("#c4405c", "#ffffff"), "number", "devuelve número");
+});
+
+test("PALETTE_FLAMINGO coincide con los colores predeterminados del logo (RF-39)", () => {
+  assert.deepEqual(PALETTE_FLAMINGO, {
+    mainColor: "#c4405c",
+    headerColor: "#fff8f3",
+    footerColor: "#4a2530",
+  });
+  assert.equal(PALETTE_FLAMINGO.mainColor, DEFAULT_SITE.mainColor);
+  assert.equal(PALETTE_FLAMINGO.headerColor, DEFAULT_SITE.headerColor);
+  assert.equal(PALETTE_FLAMINGO.footerColor, DEFAULT_SITE.footerColor);
+});
+
+test("RF-39: cada par de texto de los predeterminados tiene contraste >= 4.5", () => {
+  const pairs = [
+    ["#ffffff", DEFAULT_SITE.mainColor, "blanco sobre mainColor"],
+    [readableTextColor(DEFAULT_SITE.headerColor), DEFAULT_SITE.headerColor, "texto legible sobre headerColor"],
+    [readableTextColor(DEFAULT_SITE.footerColor), DEFAULT_SITE.footerColor, "texto legible sobre footerColor"],
+  ];
+  for (const [fg, bg, label] of pairs) {
+    assert.ok(contrastRatio(fg, bg) >= 4.5, `${label}: ${fg} sobre ${bg} = ${contrastRatio(fg, bg)}`);
   }
 });
 

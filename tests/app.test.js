@@ -142,7 +142,7 @@ test("RF-32: la portada carga «Más vistos» en segundo plano solo sin búsqued
 test("RF-32: styles.css pinta «Más vistos» en 3 columnas y con scroll-snap en móvil", () => {
   const rule = CSS.slice(CSS.indexOf(".top-viewed-grid"), CSS.indexOf(".top-viewed-grid") + 260);
   assert.match(rule, /repeat\(3/, "3 tarjetas en fila en escritorio");
-  assert.match(CSS, /\.top-rank\{[^}]*var\(--blue\)/, "insignia de puesto con variables del tema");
+  assert.match(CSS, /\.top-rank\{[^}]*var\(--gold/, "insignia de puesto dorada con variables del tema");
   assert.match(CSS, /\.top-viewed-views\{[^}]*var\(--mute\)/, "etiqueta de vistas con variables del tema");
   assert.match(mobileCss, /\.top-viewed-grid\{[^}]*overflow-x:auto/, "desplazamiento horizontal en móvil");
   assert.match(mobileCss, /\.top-viewed-grid\{[^}]*scroll-snap-type/, "scroll-snap en móvil");

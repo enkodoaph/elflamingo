@@ -7,12 +7,19 @@ export const SITE_KEY = "elflamingo.site";
 export const DEFAULT_SITE = Object.freeze({
   siteName: "El Flamingo",
   footerText: "Desarrollado por Enkodo v1.0",
-  mainColor: "#2f6bff",
-  headerColor: "#0b1730",
-  footerColor: "#0b1730",
+  mainColor: "#c4405c",
+  headerColor: "#fff8f3",
+  footerColor: "#4a2530",
   socials: [],
   showTopViewed: true,
   showViewCounts: false,
+});
+
+/* RF-39: paleta del logo de El Flamingo (flamenco rosa, fondo durazno y pie ciruela). */
+export const PALETTE_FLAMINGO = Object.freeze({
+  mainColor: "#c4405c",
+  headerColor: "#fff8f3",
+  footerColor: "#4a2530",
 });
 
 const MAX_SOCIALS = 8;
@@ -36,6 +43,18 @@ function luminance(hex) {
   const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const lin = rgb.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+/* Contraste WCAG 2.x entre dos colores hex: número entre 1 y 21 (21 = blanco/negro). */
+export function contrastRatio(hexA, hexB) {
+  const a = normalizeHex(hexA);
+  const b = normalizeHex(hexB);
+  if (!a || !b) return 1;
+  const lumA = luminance(a);
+  const lumB = luminance(b);
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 const LUMINANCE_LIGHT_TEXT = luminance("#ffffff");

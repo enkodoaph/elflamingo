@@ -20,6 +20,7 @@ import { missingCatalog } from "./paging.js";
 import { TOP_ADMIN_COUNT, pickTop } from "./popularity.js";
 import {
   DEFAULT_SITE,
+  PALETTE_FLAMINGO,
   normalizeSite,
   normalizeHex,
   addSocial,
@@ -375,6 +376,11 @@ function bindSiteSettings() {
     renderSiteSocials();
   });
 
+  document.getElementById("siteLogoColors")?.addEventListener("click", () => {
+    for (const info of SITE_COLORS) setSiteColor(info, PALETTE_FLAMINGO[info.siteKey]);
+    updateSitePreview();
+    currentCtx?.toast("Colores del logo cargados. Pulsa Guardar para aplicarlos");
+  });
   document.getElementById("siteReset")?.addEventListener("click", () => fillSiteForm(DEFAULT_SITE));
   document.getElementById("siteSave")?.addEventListener("click", onSaveSiteSettings);
 }
@@ -1219,6 +1225,7 @@ export async function showAdmin(ctx) {
           <p class="err" id="siteFooterHexErr" role="alert"></p>
         </div>
       </div>
+      <p class="site-logo-colors"><button type="button" class="btn btn-outline-secondary" id="siteLogoColors">Aplicar colores del logo</button></p>
       <div class="site-preview list-group" id="sitePreview" aria-label="Vista previa del sitio">
         <div class="site-preview-header list-group-item" id="sitePreviewHeader">
           <span class="site-preview-brand" id="sitePreviewBrand">El Flamingo</span>
