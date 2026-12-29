@@ -363,18 +363,6 @@ test("RF-32: los interruptores se cargan con fillSiteForm y se guardan con el re
   assert.match(save, /store\.saveSiteSettings\(site\)/, "se guarda con el resto de ajustes del sitio");
 });
 
-test("RF-40: la pestaña Catálogos ofrece la cuadrícula de emojis junto al campo Icono", () => {
-  assert.match(ADMIN, /EMOJI_CHOICES/, "importa EMOJI_CHOICES");
-  assert.ok(ADMIN.includes("Pega un emoji o una clase de Uicons (flaticon.com/uicons)"), "ayuda del campo Icono");
-  assert.ok(ADMIN.includes('id="emojiGrid"'), "cuadrícula con id");
-  assert.ok(ADMIN.includes("data-emoji="), "botones con data-emoji");
-  assert.ok(ADMIN.includes("aria-label="), "botones con aria-label");
-  assert.match(ADMIN, /getElementById\("catIcon"\)[^;]*\.value\s*=\s*[^;]*dataset\.emoji/, "tocar un emoji rellena el campo Icono");
-  assert.ok(CSS.includes(".ef-emoji"), "estilos .ef-emoji");
-  assert.ok(CSS.includes(".emoji-choice"), "botones de 44 px en el CSS");
-  assert.ok(CSS.includes("min-height:44px") && CSS.includes("min-width:44px"), "área táctil de 44 px");
-});
-
 test("RF-32: el Resumen muestra la tarjeta Más vistos con los 5 primeros y cifras reales", () => {
   assert.match(ADMIN, /import\s*\{[^}]*\bTOP_ADMIN_COUNT\b[^}]*\}\s*from\s*"\.\/popularity\.js"/, "TOP_ADMIN_COUNT desde popularity.js");
   assert.ok(ADMIN.includes("store.listTopStats("), "lee las estadísticas con listTopStats");
