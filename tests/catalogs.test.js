@@ -8,8 +8,6 @@ import {
   slugify,
   uniqueSlug,
   normalizeIcon,
-  isEmojiIcon,
-  EMOJI_CHOICES,
   validateCatalog,
 } from "../public/js/catalogs.js";
 
@@ -18,11 +16,9 @@ import {
 test("catálogos y id predeterminados de fábrica", () => {
   assert.equal(DEFAULT_CATALOG_ID, "juguetes");
   assert.deepEqual(DEFAULT_CATALOGS, [
-    { id: "juguetes", name: "Juguetes", icon: "🧸", order: 1 },
-    { id: "perfumes", name: "Perfumes", icon: "🧴", order: 2 },
-    { id: "herramientas", name: "Herramientas", icon: "🔧", order: 3 },
-    { id: "cartas", name: "Cartas", icon: "🃏", order: 4 },
-    { id: "artesanias", name: "Artesanías", icon: "🎨", order: 5 },
+    { id: "juguetes", name: "Juguetes", icon: "fi-rr-box", order: 1 },
+    { id: "perfumes", name: "Perfumes", icon: "fi-rr-box", order: 2 },
+    { id: "herramientas", name: "Herramientas", icon: "fi-rr-box", order: 3 },
   ]);
 });
 
@@ -44,12 +40,12 @@ test("un catálogo remoto con el mismo id sobrescribe el de fábrica", () => {
   // los demás catálogos de fábrica no desaparecen
   assert.ok(result.some((c) => c.id === "juguetes"));
   assert.ok(result.some((c) => c.id === "herramientas"));
-  assert.equal(result.length, 5);
+  assert.equal(result.length, 3);
 });
 
 test("un catálogo remoto nuevo se agrega sin hacer desaparecer a los de fábrica", () => {
   const result = resolveCatalogs([{ id: "libros", name: "Libros", icon: "fi-rr-book", order: 4 }]);
-  assert.deepEqual(result.map((c) => c.id), ["juguetes", "perfumes", "herramientas", "cartas", "libros", "artesanias"]);
+  assert.deepEqual(result.map((c) => c.id), ["juguetes", "perfumes", "herramientas", "libros"]);
   for (const id of ["juguetes", "perfumes", "herramientas"]) {
     assert.ok(result.some((c) => c.id === id), `sigue existiendo ${id}`);
   }
@@ -61,7 +57,7 @@ test("ordena por order y luego por name", () => {
     { id: "b", name: "Beta", icon: "fi-rr-box", order: 1 },
     { id: "a", name: "Alfa", icon: "fi-rr-box", order: 0 },
   ]);
-  assert.deepEqual(result.map((c) => c.id), ["a", "b", "juguetes", "z", "perfumes", "herramientas", "cartas", "artesanias"]);
+  assert.deepEqual(result.map((c) => c.id), ["a", "b", "juguetes", "z", "perfumes", "herramientas"]);
 });
 
 test("ignora entradas inválidas", () => {
@@ -97,8 +93,14 @@ test("un icono remoto inválido se reemplaza por el predeterminado", () => {
 test("resolveCatalogs no muta DEFAULT_CATALOGS", () => {
   resolveCatalogs([{ id: "juguetes", name: "Otro nombre", icon: "fi-br-star", order: 9 }]);
   assert.equal(DEFAULT_CATALOGS[0].name, "Juguetes");
-  assert.equal(DEFAULT_CATALOGS[0].icon, "🧸");
+  assert.equal(DEFAULT_CATALOGS[0].icon, "fi-rr-box");
   assert.equal(DEFAULT_CATALOGS[0].order, 1);
+});
+
+test("un catálogo guardado con emoji se resuelve con fi-rr-box", () => {
+  const result = resolveCatalogs([{ id: "cartas", name: "Cartas", icon: "🃏", order: 4 }]);
+  assert.equal(result.find((c) => c.id === "cartas").icon, "fi-rr-box");
+  assert.equal(normalizeIcon("🧸"), "fi-rr-box");
 });
 
 /* ---------- catalogOf ---------- */
@@ -175,30 +177,6 @@ test("normalizeIcon acepta las familias de iconos válidas", () => {
     assert.equal(normalizeIcon(icon), icon);
   }
   assert.equal(normalizeIcon("fi-brands-whatsapp"), "fi-brands-whatsapp");
-});
-
-test("normalizeIcon acepta emojis simples, con variación y compuestos (RF-40)", () => {
-  for (const emoji of ["🧸", "🧴", "🔧", "🃏", "🎨", "🏷️", "🕹️", "👨‍👩‍👧", "🧑‍🎨"]) {
-    assert.equal(normalizeIcon(emoji), emoji, `emoji válido: ${emoji}`);
-    assert.equal(isEmojiIcon(emoji), true, `isEmojiIcon: ${emoji}`);
-  }
-});
-
-test("normalizeIcon rechaza texto, HTML, comillas y cadenas largas (RF-40)", () => {
-  for (const bad of ["hola", "🧸🎮🧩🚗🪀🎁", "🧸".repeat(5), "<b>🧸</b>", 'x" onclick="', "🧸 x", "fi-rr-box ", " 🧸"]) {
-    assert.equal(normalizeIcon(bad), "fi-rr-box", `inválido: ${bad}`);
-    assert.equal(isEmojiIcon(bad), false, `no emoji: ${bad}`);
-  }
-  for (const bad of ["", null, undefined, 42, {}, []]) {
-    assert.equal(normalizeIcon(bad), "fi-rr-box");
-    assert.equal(isEmojiIcon(bad), false);
-  }
-});
-
-test("EMOJI_CHOICES trae los 24 emojis de la tienda (RF-40)", () => {
-  assert.deepEqual(EMOJI_CHOICES, ["🧸", "🎮", "🧩", "🚗", "🪀", "🎁", "🎀", "🧴", "💄", "👜", "🔧", "🔨", "🪛", "🛠️", "🃏", "🎴", "🎨", "🖌️", "🧶", "🏆", "⭐", "🎄", "🏷️", "📦"]);
-  assert.equal(EMOJI_CHOICES.length, 24);
-  for (const emoji of EMOJI_CHOICES) assert.equal(normalizeIcon(emoji), emoji, `choice válida: ${emoji}`);
 });
 
 test("normalizeIcon devuelve el predeterminado si el icono es inválido", () => {

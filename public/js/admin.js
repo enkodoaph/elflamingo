@@ -11,7 +11,7 @@ import { compressImage, resizeDataUrl } from "./images.js";
 import { describeError } from "./errors.js";
 import { buildProduct } from "./product.js";
 import { normalizeWhatsapp, resolveWhatsapp } from "./contact.js";
-import { DEFAULT_CATALOG_ID, catalogOf, slugify, uniqueSlug, normalizeIcon, validateCatalog, EMOJI_CHOICES } from "./catalogs.js";
+import { DEFAULT_CATALOG_ID, catalogOf, slugify, uniqueSlug, normalizeIcon, validateCatalog } from "./catalogs.js";
 import { iconHTML } from "./icons.js";
 import { availabilityFor, normalizeStock, resolveStock, fulfillmentOf } from "./stock.js";
 import { showAlert, confirmAction, promptFields } from "./alerts.js";
@@ -977,11 +977,6 @@ function bindAdmin(catalogs, list, priv, currentSite) {
   document.getElementById("btnClear").addEventListener("click", resetForm);
   document.getElementById("waSave").addEventListener("click", onSaveContact);
   document.getElementById("catSave").addEventListener("click", () => onSaveCatalog(catalogs));
-  // RF-40: tocar un emoji de la cuadrícula rellena el campo Icono.
-  document.getElementById("emojiGrid")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-emoji]");
-    if (btn) document.getElementById("catIcon").value = btn.dataset.emoji;
-  });
   document.getElementById("catCancel").addEventListener("click", resetCatalogForm);
   document.getElementById("orphanAssign")?.addEventListener("click", async () => {
     const target = catalogs[0];
@@ -1281,8 +1276,7 @@ export async function showAdmin(ctx) {
       <div class="form-group"><label for="catName">Nombre</label><input class="form-control" id="catName" maxlength="40">
       <div class="err" data-ce="name"></div></div>
       <div class="form-group"><label for="catIcon">Icono</label><input class="form-control" id="catIcon" value="fi-rr-box" autocomplete="off">
-      <p class="hint">Pega un emoji o una clase de Uicons (flaticon.com/uicons)</p>
-      <div class="emoji-grid" id="emojiGrid" aria-label="Emojis para el icono">${EMOJI_CHOICES.map((emoji) => `<button type="button" class="btn btn-outline-secondary emoji-choice" data-emoji="${h(emoji)}" aria-label="Usar emoji ${h(emoji)}">${iconHTML(emoji)}</button>`).join("")}</div></div>
+      <p class="hint">Clase de Uicons, por ejemplo fi-rr-box. Busca la tuya en flaticon.com/uicons</p></div>
       <p class="err" id="catErr" role="alert"></p>
       <p class="catalog-form-actions"><button type="button" class="btn btn-primary" id="catSave">Crear catálogo</button><button type="button" class="btn btn-outline-secondary" id="catCancel">Cancelar</button></p>
       <h4>Catálogos existentes</h4>

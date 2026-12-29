@@ -7,21 +7,13 @@ test("iconHTML pinta un nombre válido con aria-hidden", () => {
   assert.equal(iconHTML("fi-rr-edit"), '<i class="fi fi-rr-edit" aria-hidden="true"></i>');
 });
 
-test("iconHTML pinta un emoji válido en un span ef-emoji (RF-40)", () => {
-  assert.equal(iconHTML("🧸"), '<span class="ef-emoji" aria-hidden="true">🧸</span>');
-  assert.equal(iconHTML("🏷️"), '<span class="ef-emoji" aria-hidden="true">🏷️</span>');
-  assert.equal(iconHTML("👨‍👩‍👧"), '<span class="ef-emoji" aria-hidden="true">👨‍👩‍👧</span>');
-});
-
-test("iconHTML con emoji ignora la clase extra y nunca interpreta HTML (RF-40)", () => {
-  const html = iconHTML("🧸", 'x" onclick="alert(1)');
-  assert.ok(!html.includes("onclick"), "no aparece onclick");
-  assert.equal(html, '<span class="ef-emoji" aria-hidden="true">🧸</span>');
-  assert.equal(iconHTML("<script>🧸</script>"), '<i class="fi fi-rr-box" aria-hidden="true"></i>');
-});
-
 test("iconHTML acepta iconos de marcas (fi-brands-*)", () => {
   assert.equal(iconHTML("fi-brands-whatsapp"), '<i class="fi fi-brands-whatsapp" aria-hidden="true"></i>');
+});
+
+test("un emoji ya guardado se pinta como fi-rr-box", () => {
+  assert.equal(iconHTML("🧸"), '<i class="fi fi-rr-box" aria-hidden="true"></i>');
+  assert.equal(iconHTML("🎨"), '<i class="fi fi-rr-box" aria-hidden="true"></i>');
 });
 
 test("iconHTML con clase extra válida la agrega", () => {

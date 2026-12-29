@@ -4,28 +4,16 @@
  * (colección `catalogs`) los sobrescriben por id y agregan los nuevos. */
 
 export const DEFAULT_CATALOGS = [
-  { id: "juguetes", name: "Juguetes", icon: "🧸", order: 1 },
-  { id: "perfumes", name: "Perfumes", icon: "🧴", order: 2 },
-  { id: "herramientas", name: "Herramientas", icon: "🔧", order: 3 },
-  { id: "cartas", name: "Cartas", icon: "🃏", order: 4 },
-  { id: "artesanias", name: "Artesanías", icon: "🎨", order: 5 },
+  { id: "juguetes", name: "Juguetes", icon: "fi-rr-box", order: 1 },
+  { id: "perfumes", name: "Perfumes", icon: "fi-rr-box", order: 2 },
+  { id: "herramientas", name: "Herramientas", icon: "fi-rr-box", order: 3 },
 ];
 
 export const DEFAULT_CATALOG_ID = "juguetes";
 
-/* RF-40: emojis útiles para una tienda, ofrecidos en la cuadrícula del panel. */
-export const EMOJI_CHOICES = ["🧸", "🎮", "🧩", "🚗", "🪀", "🎁", "🎀", "🧴", "💄", "👜", "🔧", "🔨", "🪛", "🛠️", "🃏", "🎴", "🎨", "🖌️", "🧶", "🏆", "⭐", "🎄", "🏷️", "📦"];
-
 const DEFAULT_ICON = "fi-rr-box";
 const ICON_RE = /^fi-(rr|br|sr|rs|bs|ss|tr|ts|brands)-[a-z0-9-]+$/;
-const EMOJI_RE = /^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*$/u;
 const CATALOG_ID_RE = /^[a-z0-9-]{1,40}$/;
-
-/* RF-40: un emoji válido es una o dos secuencias Extended_Pictographic
- * (con variación \uFE0F o unidas con ZWJ), de máximo 8 caracteres. */
-export function isEmojiIcon(value) {
-  return typeof value === "string" && value.length > 0 && value.length <= 8 && EMOJI_RE.test(value);
-}
 
 /* Un catálogo remoto es válido solo si trae id y nombre como textos no vacíos. */
 function isValidRemote(c) {
@@ -96,10 +84,10 @@ export function uniqueSlug(slug, existingIds = []) {
   return candidate;
 }
 
-/* Acepta iconos del set de Flaticon (fi-rr-box, fi-br-star, …) y emojis
- * (RF-40); cualquier otro valor cae al icono predeterminado. */
+/* Acepta solo iconos del set de Flaticon (fi-rr-box, fi-br-star, …);
+ * cualquier otro valor cae al icono predeterminado. */
 export function normalizeIcon(value) {
-  return typeof value === "string" && (ICON_RE.test(value) || isEmojiIcon(value)) ? value : DEFAULT_ICON;
+  return typeof value === "string" && ICON_RE.test(value) ? value : DEFAULT_ICON;
 }
 
 /* El nombre de un catálogo debe tener entre 2 y 40 caracteres. */
