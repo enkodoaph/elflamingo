@@ -227,5 +227,12 @@
 - [x] T211 `admin.js` pestaña Sitio: botón «Aplicar colores del logo» que carga `PALETTE_FLAMINGO` en los selectores y la vista previa sin guardar, con su toast; ids vía `tests/ids.test.js` (RF-39)
 - [x] T212 Actualizar las pruebas que leen código como texto y esperan colores/clases anteriores cambiando solo el valor esperado (sin borrar comprobaciones), listarlas y ejecutar `npm test` completo sin commit (RF-39)
 
+- [x] T213 RF-40 «Iconos de catálogos y auditoría de iconos» en spec y plan (icono de catálogo como clase Uicons o emoji, `EMOJI_CHOICES`, cuadrícula en el panel, página `public/icons-test.html`) (RF-40)
+- [x] T214 `catalogs.js`: `normalizeIcon` acepta un emoji (regex `Extended_Pictographic`, máximo 8 caracteres) y lo devuelve tal cual; `DEFAULT_CATALOGS` con emojis de fábrica (juguetes 🧸, perfumes 🧴, herramientas 🔧, cartas 🃏, artesanias 🎨); `EMOJI_CHOICES` (24 emojis); pruebas en `tests/catalogs.test.js` primero (emojis simples, con variación y compuestos; rechaza texto, HTML, comillas y cadenas largas) (RF-40)
+- [x] T215 `icons.js`: `iconHTML` devuelve `<span class="ef-emoji" aria-hidden="true">EMOJI</span>` para emojis válidos y mantiene `<i class="fi …">` para Uicons; pruebas en `tests/icons.test.js` primero (emoji, clase, inyección con comillas) (RF-40)
+- [x] T216 `admin.js` pestaña Catálogos: cuadrícula de `EMOJI_CHOICES` (botones con `aria-label`, 44 px) que rellena `#catIcon` en Nuevo y Editar, junto al campo de texto con la ayuda «Pega un emoji o una clase de Uicons (flaticon.com/uicons)»; ids nuevos vía `tests/ids.test.js` (RF-40)
+- [x] T217 Auditoría de iconos: `public/icons-test.html` sin enlazar desde la app, `noindex`, con los mismos CSS de Uicons y cada clase usada con su nombre debajo desde un arreglo único (RF-40)
+- [x] T218 `styles.css`: `.ef-emoji` (tamaño acorde al contexto, `line-height: 1`, fuente de emoji del sistema) bien en tarjetas de catálogo, fichas, menú y panel; ejecutar `npm test` completo sin commit (RF-40)
+
 > Nota: el encargo pedía T52–T54, pero esos números ya están ocupados por las tareas de iconos (T52–T54); las tareas nuevas usan los siguientes números libres.
 
