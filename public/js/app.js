@@ -558,6 +558,8 @@ async function render() {
   if (viewTimer != null) { clearTimeout(viewTimer); viewTimer = null; }
   detailToken++; // RF-33: invalida un detalle pendiente al navegar
   const r = parseRoute(location.hash);
+  // RF-41: fuera del detalle el título vuelve al sitio (solo showDetail pone el producto).
+  if (r.name !== "detail") document.title = `${currentSite.siteName} · Catálogo`;
   // RF-18: el pie público no se muestra en el panel admin.
   if ($footer) $footer.hidden = r.name === "admin";
   $app.innerHTML = `<p class="msg">${LOADING_HTML}</p>`;

@@ -128,11 +128,11 @@ export function catalogsPageHTML(catalogs, counts) {
   </section>`;
 }
 
-/* Portada (RF-13, RF-14, RF-15, RF-19, RF-38): encabezado compacto + productos.
- * Sin sección de tarjetas, sin «Ver todo →» y sin barra de búsqueda interna
- * (la única barra vive en el navbar). `counts` se acepta y se tolera aunque
- * ya no se pinte aquí. */
-export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, counts, paging, siteText = "", heroText = "", siteName = "", site = null } = {}) {
+/* Portada (RF-13, RF-14, RF-15, RF-19, RF-38, RF-41): productos tras la
+ * barra de catálogos del navbar. Sin sección de bienvenida ni de tarjetas,
+ * sin «Ver todo →» y sin barra de búsqueda interna (la única barra vive en
+ * el navbar). `counts` se acepta y se tolera aunque ya no se pinte aquí. */
+export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, counts, paging } = {}) {
   void counts;
   const list = Array.isArray(catalogs) ? catalogs : [];
   const all = Array.isArray(products) ? products : [];
@@ -140,16 +140,10 @@ export function homeHTML(catalogs, products = [], { filters = DEFAULT_FILTERS, c
   const empty = needsFullLoad(filters) || all.length
     ? "Ningún producto coincide con los filtros."
     : "Aún no hay productos en el catálogo.";
-  const heroSiteText = [siteText, heroText, siteName, site?.footerText, site?.siteName].find((v) => typeof v === "string" && v.trim());
   const activeId = filters?.catalogId ?? "";
   const activeCatalog = activeId ? list.find((c) => c.id === activeId) : null;
   const listTitle = activeCatalog?.name ?? "Todos los productos";
-  return `<section class="ef-hero" aria-labelledby="heroTitle">
-    <h1 id="heroTitle" class="hero-title">Encuentra lo que buscas</h1>
-    <p class="hero-sub">Explora nuestros catálogos y descubre productos para ti.</p>
-    ${heroSiteText ? `<p class="hero-text">${h(heroSiteText)}</p>` : ""}
-  </section>
-  <section class="catalog-section" aria-labelledby="allProductsTitle">
+  return `<section class="catalog-section" aria-labelledby="allProductsTitle">
     <h2 id="allProductsTitle">${h(listTitle)}</h2>
     <p class="catalog-count" aria-live="polite">${h(String(items.length))} productos</p>
     ${items.length ? listHTML(items) : emptyResultsHTML(empty)}
