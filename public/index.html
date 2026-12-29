@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1730">
+  <meta name="theme-color" content="#fff8f3">
+  <link rel="icon" href="img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <title>El Flamingo · Catálogo</title>
   <!-- RF-35: Bootstrap 4.6.2 primero (solo CSS; el JS va bajo demanda). -->
@@ -35,7 +38,7 @@
 <body>
   <header class="top navbar navbar-dark">
     <div class="topbar">
-      <a class="brand navbar-brand" id="brandName" href="#/">El Flamingo</a>
+      <span class="brand-wrap"><img class="rounded-circle" src="img/logo-circle-96.png" width="40" height="40" alt=""><a class="brand navbar-brand" id="brandName" href="#/">El Flamingo</a></span>
       <nav class="topnav" aria-label="Navegación principal">
         <!-- fi-rr-apps: sección Catálogos (verificar en Uicons 4.0.0) -->
         <a class="top-link" href="#/catalogos"><i class="fi fi-rr-apps" aria-hidden="true"></i>Catálogos</a>
@@ -88,7 +91,7 @@
   </div>
   </dialog>
   <footer id="siteFooter" class="site-footer">
-    <p id="footerText">Desarrollado por Enkodo v1.0</p>
+    <div class="footer-brand"><img class="rounded-circle" src="img/logo-circle-192.png" width="64" height="64" alt=""><p id="footerText">Desarrollado por Enkodo v1.0</p></div>
     <div id="footerSocials" class="footer-socials"></div>
     <p class="footer-credit">Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Flaticon</a></p>
   </footer>

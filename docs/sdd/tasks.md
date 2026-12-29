@@ -220,5 +220,12 @@
 - [x] T205 `app.js`: barra montada una sola vez en `#searchSlot`, actualización sin repintar al escribir, navegación a la lista desde cualquier ruta y ruta `catalogs` con conteos en segundo plano (RF-38)
 - [x] T206 `styles.css`: `.ef-hero` compacto, búsqueda del navbar creciendo, fichas con desplazamiento en móvil y eliminación de reglas sin uso; actualizar pruebas dependientes, `tests/ids.test.js` y ejecutar `npm test` completo sin commit (RF-38)
 
+- [x] T207 RF-39 «Identidad visual El Flamingo» en spec y plan (paleta del logo, criterios de logo/navbar/favicon/manifest, contraste ≥ 4,5, botón en Sitio y prioridad de los colores guardados en Firebase) (RF-39)
+- [x] T208 `site-settings.js`: `contrastRatio(hexA, hexB)`, `PALETTE_FLAMINGO` y nuevos predeterminados (`#c4405c`, `#fff8f3`, `#4a2530`); pruebas en `tests/site-settings.test.js` (blanco/negro 21, valores conocidos y contraste ≥ 4,5 de cada par predeterminado) (RF-39)
+- [x] T209 `styles.css` y `bootstrap-theme.css`: paleta del logo en claro y oscuro (dos bloques idénticos), puente de Bootstrap con esos colores, hero `--p1`/`--blue`, navbar `--navy` crema con borde durazno, insignia dorada de «Más vistos» y borde durazno en tarjetas; verificar contrastes con script puntual (RF-39)
+- [x] T210 `index.html` y `public/manifest.webmanifest`: logo circular 40 px en el navbar y 64 px en el pie, favicon/apple-touch-icon, `theme-color #fff8f3` e iconos del manifest 192/512 con `theme_color #c4405c` y `background_color #fff8f3`, sin precargar el 512 (RF-39)
+- [x] T211 `admin.js` pestaña Sitio: botón «Aplicar colores del logo» que carga `PALETTE_FLAMINGO` en los selectores y la vista previa sin guardar, con su toast; ids vía `tests/ids.test.js` (RF-39)
+- [x] T212 Actualizar las pruebas que leen código como texto y esperan colores/clases anteriores cambiando solo el valor esperado (sin borrar comprobaciones), listarlas y ejecutar `npm test` completo sin commit (RF-39)
+
 > Nota: el encargo pedía T52–T54, pero esos números ya están ocupados por las tareas de iconos (T52–T54); las tareas nuevas usan los siguientes números libres.
 
